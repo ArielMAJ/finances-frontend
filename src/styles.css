@@ -1,4 +1,97 @@
-/* You can add global styles to this file, and also import other style files */
+@import 'tailwindcss';
+@import '@fontsource-variable/inter/wght.css';
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+/* The colors of each mode, which follow the system. The components only use these names, such as `bg-card`. */
+:root {
+  color-scheme: light;
+  --surface: var(--color-neutral-100);
+  --card: var(--color-white);
+  --heading: var(--color-neutral-900);
+  --body: var(--color-neutral-700);
+  --muted: var(--color-neutral-600);
+  --line: var(--color-neutral-300);
+  --hover: var(--color-neutral-200);
+  --brand: var(--color-red-700);
+  --income: var(--color-emerald-700);
+  --expense: var(--color-red-700);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #1c1c1c;
+    --card: var(--color-neutral-800);
+    --heading: var(--color-neutral-50);
+    --body: var(--color-neutral-300);
+    --muted: var(--color-neutral-400);
+    --line: #454545;
+    --hover: #383838;
+    --brand: var(--color-red-400);
+    --income: var(--color-emerald-400);
+    --expense: var(--color-red-400);
+  }
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-heading: var(--heading);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-hover: var(--hover);
+  --color-brand: var(--brand);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    @apply bg-surface font-sans text-body antialiased;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-red-600;
+  }
+}
+
+@utility card {
+  @apply rounded-2xl border border-line bg-card shadow-sm;
+}
+
+@utility button {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 font-medium transition-colors disabled:opacity-50;
+}
+
+@utility button-primary {
+  @apply button bg-red-700 text-white enabled:hover:bg-red-800;
+}
+
+@utility button-secondary {
+  @apply button border border-line text-heading enabled:hover:bg-hover;
+}
+
+@utility button-icon {
+  @apply grid size-10 shrink-0 place-items-center rounded-xl text-muted transition-colors hover:bg-hover hover:text-heading;
+}
+
+@utility input {
+  @apply w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-base text-heading placeholder:text-muted;
+
+  &.ng-invalid.ng-touched {
+    @apply border-expense;
+  }
+}

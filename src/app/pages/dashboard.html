@@ -1,0 +1,163 @@
+<div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-bold text-heading">
+      Olá{{ user() ? ', ' + user()!.name.split(' ')[0] : '' }}!
+    </h1>
+    <p class="min-h-6 text-muted">
+      @if (user(); as user) {
+        Conta {{ user.accountNumber }}
+      }
+    </p>
+  </div>
+  <button type="button" class="button-primary max-sm:hidden" (click)="add()">
+    <svg lucidePlus class="size-5" aria-hidden="true"></svg>
+    Nova transação
+  </button>
+</div>
+
+<!-- On phones, close to the thumb -->
+<button
+  type="button"
+  class="fixed right-5 bottom-5 z-10 grid size-14 place-items-center rounded-2xl bg-red-700 text-white shadow-lg sm:hidden"
+  aria-label="Nova transação"
+  (click)="add()"
+>
+  <svg lucidePlus class="size-7" aria-hidden="true"></svg>
+</button>
+
+@if (error(); as message) {
+  <div role="alert" class="card flex flex-col items-center gap-4 px-6 py-12 text-center">
+    <p class="text-heading">{{ message }}</p>
+    <button type="button" class="button-primary" (click)="load()">Tentar de novo</button>
+  </div>
+} @else if (transactions() === null) {
+  <div role="status" aria-label="Carregando as transações" class="flex flex-col gap-4">
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div class="card h-24 max-sm:col-span-2 motion-safe:animate-pulse"></div>
+      <div class="card h-24 motion-safe:animate-pulse"></div>
+      <div class="card h-24 motion-safe:animate-pulse"></div>
+    </div>
+    <div class="card h-80 motion-safe:animate-pulse"></div>
+  </div>
+} @else {
+  <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+    <div class="card p-5 max-sm:col-span-2">
+      <dt class="text-sm text-muted">Saldo</dt>
+      <dd class="mt-1 text-2xl font-bold break-words text-heading">
+        {{ summary().balance | currency }}
+      </dd>
+    </div>
+    <div class="card p-5">
+      <dt class="text-sm text-muted">Entradas</dt>
+      <dd class="mt-1 text-lg font-bold break-words text-income sm:text-2xl">
+        {{ summary().income | currency }}
+      </dd>
+    </div>
+    <div class="card p-5">
+      <dt class="text-sm text-muted">Saídas</dt>
+      <dd class="mt-1 text-lg font-bold break-words text-expense sm:text-2xl">
+        {{ summary().expenses | currency }}
+      </dd>
+    </div>
+  </dl>
+
+  <section class="card mt-4 overflow-hidden" aria-labelledby="statement">
+    <div class="flex flex-wrap items-center gap-3 border-b border-line p-4">
+      <h2 id="statement" class="mr-auto text-lg font-bold text-heading">Extrato</h2>
+      <div class="flex rounded-xl bg-surface p-1" role="group" aria-label="Filtrar">
+        @for (option of filters; track option.value) {
+          <button
+            type="button"
+            class="rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
+            [class]="
+              filter() === option.value
+                ? 'bg-card text-heading shadow-sm'
+                : 'text-muted hover:text-heading'
+            "
+            [attr.aria-pressed]="filter() === option.value"
+            (click)="filter.set(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+      <input
+        type="search"
+        class="input sm:w-64"
+        placeholder="Pesquisar"
+        aria-label="Pesquisar transações"
+        [value]="search()"
+        (input)="typeSearch($event)"
+      />
+    </div>
+    <ul class="divide-y divide-line">
+      @for (transaction of visible(); track transaction.id) {
+        <li class="flex items-center gap-3 px-4 py-3">
+          <span
+            class="grid size-10 shrink-0 place-items-center rounded-xl bg-surface max-[400px]:hidden"
+            [class]="transaction.value > 0 ? 'text-income' : 'text-expense'"
+            aria-hidden="true"
+          >
+            @if (transaction.value > 0) {
+              <svg lucideArrowDownLeft class="size-5"></svg>
+            } @else {
+              <svg lucideArrowUpRight class="size-5"></svg>
+            }
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="font-medium break-words text-heading">
+              {{ transaction.description || 'Sem descrição' }}
+            </p>
+            <p class="text-sm text-muted">
+              {{ transaction.createdAt | date: 'dd/MM/yyyy, HH:mm' }}
+            </p>
+          </div>
+          <p
+            class="font-semibold whitespace-nowrap tabular-nums"
+            [class]="transaction.value > 0 ? 'text-income' : 'text-heading'"
+          >
+            {{ transaction.value | currency }}
+          </p>
+          <div class="flex">
+            <button
+              type="button"
+              class="button-icon"
+              [attr.aria-label]="'Editar ' + (transaction.description || 'transação')"
+              (click)="edit(transaction)"
+            >
+              <svg lucidePencil class="size-4.5" aria-hidden="true"></svg>
+            </button>
+            <button
+              type="button"
+              class="button-icon hover:text-expense"
+              [attr.aria-label]="'Excluir ' + (transaction.description || 'transação')"
+              (click)="askToDelete(transaction)"
+            >
+              <svg lucideTrash2 class="size-4.5" aria-hidden="true"></svg>
+            </button>
+          </div>
+        </li>
+      } @empty {
+        <li class="px-6 py-14 text-center">
+          @if (transactions()?.length) {
+            Nenhuma transação encontrada.
+          } @else {
+            <p class="mb-4">Suas transações aparecem aqui.</p>
+            <button type="button" class="button-secondary" (click)="add()">
+              Adicionar a primeira
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<app-transaction-dialog (saved)="load()" />
+<app-confirm-dialog
+  heading="Excluir transação?"
+  action="Excluir"
+  [text]="deletionText()"
+  [loading]="deleting()"
+  (confirmed)="delete()"
+/>
