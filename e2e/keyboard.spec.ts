@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { placeOf, watchProblems } from './helpers';
+import { placeOf, signUp, watchProblems } from './helpers';
 
 /** The tests have no keyboard, so this makes the visible part smaller as one does. The page keeps its size */
 const openKeyboard = (page: Page, area: { height: number; offsetTop: number }) =>
@@ -12,18 +12,6 @@ const openKeyboard = (page: Page, area: { height: number; offsetTop: number }) =
     visualViewport.dispatchEvent(new Event('resize'));
   }, area);
 
-test.beforeEach(async ({ page }) => {
-  await page.goto('/register');
-  await page.getByLabel('Nome').fill('Ana Teste');
-  await page.getByLabel('E-mail').fill(`keyboard${Date.now()}${Math.random()}@example.com`);
-  await page.getByLabel('Idade').fill('30');
-  await page.getByLabel('Número da conta').fill('12345');
-  await page.getByLabel('Senha', { exact: true }).fill('a good password');
-  await page.getByLabel('Repita a senha').fill('a good password');
-  await page.getByRole('button', { name: 'Criar conta' }).click();
-  await expect(page).toHaveURL('/dashboard');
-});
-
 for (const area of [
   { name: 'a phone', height: 460, offsetTop: 0 },
   { name: 'a small phone, with the page pushed up', height: 270, offsetTop: 120 },
@@ -31,6 +19,7 @@ for (const area of [
   test(`the whole form fits over the keyboard of ${area.name}`, async ({ page }) => {
     const problems = watchProblems(page);
     await page.setViewportSize({ width: 375, height: 667 });
+    await signUp(page);
     await page.getByRole('button', { name: 'Nova transação' }).first().click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByLabel('Valor')).toBeFocused();

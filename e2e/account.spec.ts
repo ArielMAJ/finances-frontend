@@ -1,26 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { watchProblems } from './helpers';
-
-const password = 'a good password';
-let count = 0;
-const newPerson = () => {
-  const number = Date.now() * 10 + (count++ % 10);
-  return { email: `person${number}@example.com`, number: String(number) };
-};
-
-const signUp = async (page: Page, person = newPerson()) => {
-  await page.goto('/register');
-  await page.getByLabel('Nome').fill('Ana Teste');
-  await page.getByLabel('E-mail').fill(person.email);
-  await page.getByLabel('Idade').fill('30');
-  await page.getByLabel('Número da conta').fill(person.number);
-  await page.getByLabel('Senha', { exact: true }).fill(password);
-  await page.getByLabel('Repita a senha').fill(password);
-  await page.getByRole('button', { name: 'Criar conta' }).click();
-  await expect(page.getByRole('heading', { name: 'Olá, Ana!' })).toBeVisible();
-  return person;
-};
+import { newPerson, password, signUp, watchProblems } from './helpers';
 
 const logIn = async (page: Page, email: string, typed = password) => {
   await page.getByLabel('E-mail').fill(email);
