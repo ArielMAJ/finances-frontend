@@ -1,16 +1,17 @@
 import { Component, input, output, viewChild } from '@angular/core';
 
+import { TextPipe } from '../i18n/i18n';
 import { Dialog } from './dialog';
 
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [Dialog],
+  imports: [Dialog, TextPipe],
   template: `
     <app-dialog [heading]="heading()">
       <p>{{ text() }}</p>
       <div class="mt-6 flex justify-end gap-3">
         <button type="button" class="button-secondary" autofocus (click)="dialog().close()">
-          Cancelar
+          {{ 'app.cancel' | text }}
         </button>
         <button
           type="button"
@@ -18,7 +19,7 @@ import { Dialog } from './dialog';
           [disabled]="loading()"
           (click)="confirmed.emit()"
         >
-          {{ loading() ? 'Aguarde...' : action() }}
+          {{ loading() ? ('app.wait' | text) : action() }}
         </button>
       </div>
     </app-dialog>

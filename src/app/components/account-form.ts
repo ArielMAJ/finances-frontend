@@ -9,6 +9,7 @@ import {
 } from '@angular/forms';
 
 import { Account, User } from '../core/models';
+import { TextPipe } from '../i18n/i18n';
 import { Field } from './field';
 
 const { required, min, max, minLength, maxLength, email, pattern } = Validators;
@@ -19,10 +20,10 @@ const sameAsPassword = (control: AbstractControl<string>): ValidationErrors | nu
 /** Creates an account, or changes the one that is given */
 @Component({
   selector: 'app-account-form',
-  imports: [ReactiveFormsModule, Field],
+  imports: [Field, ReactiveFormsModule, TextPipe],
   template: `
     <form [formGroup]="form" (ngSubmit)="submit()" class="grid gap-x-5 gap-y-2 sm:grid-cols-2">
-      <app-field for="name" label="Nome" [control]="form.controls.name">
+      <app-field for="name" [label]="'account.name' | text" [control]="form.controls.name">
         <input
           id="name"
           class="input"
@@ -31,7 +32,7 @@ const sameAsPassword = (control: AbstractControl<string>): ValidationErrors | nu
           aria-describedby="name-hint"
         />
       </app-field>
-      <app-field for="email" label="E-mail" [control]="form.controls.email">
+      <app-field for="email" [label]="'account.email' | text" [control]="form.controls.email">
         <input
           id="email"
           type="email"
@@ -41,7 +42,7 @@ const sameAsPassword = (control: AbstractControl<string>): ValidationErrors | nu
           aria-describedby="email-hint"
         />
       </app-field>
-      <app-field for="age" label="Idade" [control]="form.controls.age">
+      <app-field for="age" [label]="'account.age' | text" [control]="form.controls.age">
         <input
           id="age"
           type="number"
@@ -53,7 +54,7 @@ const sameAsPassword = (control: AbstractControl<string>): ValidationErrors | nu
       </app-field>
       <app-field
         for="accountNumber"
-        label="Número da conta"
+        [label]="'account.number' | text"
         [control]="form.controls.accountNumber"
       >
         <input
@@ -67,10 +68,8 @@ const sameAsPassword = (control: AbstractControl<string>): ValidationErrors | nu
       </app-field>
       <app-field
         for="password"
-        [label]="user() ? 'Senha atual ou uma nova' : 'Senha'"
-        [hint]="
-          user() ? 'A que você digitar aqui passa a ser a sua senha.' : 'Pelo menos 8 caracteres.'
-        "
+        [label]="(user() ? 'account.currentOrNew' : 'account.password') | text"
+        [hint]="(user() ? 'account.currentOrNewHint' : 'account.passwordHint') | text"
         [control]="form.controls.password"
       >
         <input
@@ -82,7 +81,11 @@ const sameAsPassword = (control: AbstractControl<string>): ValidationErrors | nu
           [type]="passwordType()"
         />
       </app-field>
-      <app-field for="confirmation" label="Repita a senha" [control]="form.controls.confirmation">
+      <app-field
+        for="confirmation"
+        [label]="'account.repeat' | text"
+        [control]="form.controls.confirmation"
+      >
         <input
           id="confirmation"
           class="input"
@@ -99,10 +102,10 @@ const sameAsPassword = (control: AbstractControl<string>): ValidationErrors | nu
           [checked]="showPassword()"
           (change)="showPassword.set(!showPassword())"
         />
-        Mostrar a senha
+        {{ 'account.show' | text }}
       </label>
       <button class="button-primary mt-3 sm:col-span-2" [disabled]="loading()">
-        {{ loading() ? 'Aguarde...' : action() }}
+        {{ loading() ? ('app.wait' | text) : action() }}
       </button>
     </form>
   `,

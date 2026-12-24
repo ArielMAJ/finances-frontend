@@ -1,0 +1,92 @@
+<button
+  type="button"
+  class="flex h-11 items-center gap-2 rounded-xl px-2.5 font-medium text-heading transition-colors hover:bg-hover"
+  aria-controls="preferences"
+  [attr.aria-expanded]="isOpen()"
+  [attr.aria-label]="('app.preferences.title' | text) + ': ' + current().name"
+  (click)="isOpen.set(!isOpen())"
+>
+  <img class="flag" alt="" width="24" height="16" [src]="'flags/' + current().flag + '.svg'" />
+  <span class="max-sm:sr-only">{{ current().name }}</span>
+  <svg
+    lucideChevronDown
+    class="size-4 text-muted transition-transform duration-320"
+    [class.rotate-180]="isOpen()"
+    aria-hidden="true"
+  ></svg>
+</button>
+<app-theme-switch />
+
+<div
+  id="preferences"
+  class="card absolute top-full right-0 z-20 mt-2 w-80 origin-top max-sm:fixed max-sm:inset-x-4 max-sm:top-14 max-sm:w-auto p-4 shadow-xl transition-[opacity,scale,visibility] duration-200"
+  [class]="isOpen() ? 'visible' : 'invisible scale-95 opacity-0'"
+  [inert]="!isOpen()"
+>
+  <h2 class="mb-1 text-sm font-medium text-muted">{{ 'app.preferences.language' | text }}</h2>
+  <ul class="-mx-2 mb-4">
+    <li>
+      <button
+        type="button"
+        class="option"
+        [attr.aria-current]="i18n.chosen() === 'device'"
+        (click)="choose('device')"
+      >
+        <span class="grid w-6 place-items-center">
+          <svg lucideGlobe class="size-5" aria-hidden="true"></svg>
+        </span>
+        {{ 'app.preferences.automatic' | text }}
+        @if (i18n.chosen() === 'device') {
+          <svg lucideCheck class="ml-auto size-5 text-brand" aria-hidden="true"></svg>
+        }
+      </button>
+    </li>
+    @for (language of languages; track language.code) {
+      <li>
+        <button
+          type="button"
+          class="option"
+          [lang]="language.code"
+          [attr.aria-current]="i18n.chosen() === language.code"
+          (click)="choose(language.code)"
+        >
+          <img
+            class="flag"
+            alt=""
+            width="24"
+            height="16"
+            [src]="'flags/' + language.flag + '.svg'"
+          />
+          {{ language.name }}
+          @if (i18n.chosen() === language.code) {
+            <svg lucideCheck class="ml-auto size-5 text-brand" aria-hidden="true"></svg>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+  <h2 class="mb-2 text-sm font-medium text-muted">{{ 'app.preferences.appearance' | text }}</h2>
+  <app-options
+    class="text-sm"
+    [label]="'app.preferences.appearance' | text"
+    [options]="themes()"
+    [value]="theme.chosen()"
+    (valueChange)="theme.choose($event)"
+  />
+  <p class="mt-4 text-xs text-muted">
+    {{ 'app.about' | text }}
+    <a
+      class="underline underline-offset-2 hover:text-heading"
+      href="https://ariel.artadevs.tech"
+      target="_blank"
+      >Ariel Menezes</a
+    >
+    ·
+    <a
+      class="underline underline-offset-2 hover:text-heading"
+      href="https://github.com/ArielMAJ/finances-frontend"
+      target="_blank"
+      >{{ 'app.sourceCode' | text }}</a
+    >
+  </p>
+</div>

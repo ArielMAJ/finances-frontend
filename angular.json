@@ -23,9 +23,16 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "{US,BR,ES}.svg",
+                "input": "node_modules/country-flag-icons/3x2",
+                "output": "flags"
               }
             ],
-            "styles": ["src/styles.css"]
+            "styles": [
+              "src/styles.css"
+            ]
           },
           "configurations": {
             "production": {

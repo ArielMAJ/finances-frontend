@@ -3,7 +3,6 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { environment } from '../../environments/environment';
-import { SESSION_EXPIRED } from './errors';
 import { Login } from './models';
 import { ToastService } from './toast';
 
@@ -60,17 +59,14 @@ export class SessionService {
   end(): void {
     this.forget();
     this.http.post<void>(`${environment.apiUrl}/auth/logout`, null).subscribe({
-      error: () =>
-        this.toasts.error(
-          'O servidor não respondeu, e a sessão pode levar até uma hora para sair.',
-        ),
+      error: () => this.toasts.error('errors.logOut'),
     });
   }
 
   expire(): void {
     if (!this.expiresAt()) return;
     this.forget();
-    this.toasts.error(SESSION_EXPIRED);
+    this.toasts.error('errors.expired');
   }
 
   private forget(): void {

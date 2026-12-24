@@ -1,52 +1,50 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { LucideLogOut, LucideReceiptText, LucideUserRound } from '@lucide/angular';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { LucideLogOut } from '@lucide/angular';
+import { filter, map } from 'rxjs';
 
 import { AccountService } from '../core/account.service';
 import { describeError } from '../core/errors';
 import { SessionService } from '../core/session';
 import { ToastService } from '../core/toast';
+import { I18n, TextPipe } from '../i18n/i18n';
 import { Logo } from './logo';
+import { Option, Options } from './options';
+import { Preferences } from './preferences';
+
+type Page = 'dashboard' | 'settings';
 
 /** The top of the pages of who is logged in */
 @Component({
   selector: 'app-layout',
-  imports: [
-    Logo,
-    LucideLogOut,
-    LucideReceiptText,
-    LucideUserRound,
-    RouterLink,
-    RouterLinkActive,
-    RouterOutlet,
-  ],
+  imports: [Logo, LucideLogOut, Options, Preferences, RouterLink, RouterOutlet, TextPipe],
   template: `
     <header class="border-b border-line bg-card">
-      <div class="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
-        <a routerLink="/dashboard" class="mr-auto" aria-label="Finances Manager, ir para o extrato">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-2">
+        <a
+          routerLink="/dashboard"
+          class="mr-auto rounded-lg"
+          [attr.aria-label]="('app.name' | text) + ': ' + ('app.nav.statement' | text)"
+        >
           <app-logo class="max-[430px]:[&>span]:sr-only" />
         </a>
-        <nav class="flex gap-1" aria-label="Principal">
-          <a
-            routerLink="/dashboard"
-            routerLinkActive="bg-hover text-heading"
-            ariaCurrentWhenActive="page"
-            class="flex items-center gap-2 rounded-xl px-3 py-2 font-medium text-muted transition-colors hover:text-heading"
-          >
-            <svg lucideReceiptText class="size-5" aria-hidden="true"></svg>
-            Extrato
-          </a>
-          <a
-            routerLink="/settings"
-            routerLinkActive="bg-hover text-heading"
-            ariaCurrentWhenActive="page"
-            class="flex items-center gap-2 rounded-xl px-3 py-2 font-medium text-muted transition-colors hover:text-heading"
-          >
-            <svg lucideUserRound class="size-5" aria-hidden="true"></svg>
-            Conta
-          </a>
-        </nav>
-        <button type="button" class="button-icon" aria-label="Sair" title="Sair" (click)="logOut()">
+        <!-- On phones, in a row of its own -->
+        <app-options
+          class="max-md:order-last max-md:w-full md:mr-2 md:min-w-56"
+          [label]="'app.nav.label' | text"
+          [options]="pages()"
+          [value]="page()"
+          (valueChange)="open($event)"
+        />
+        <app-preferences />
+        <button
+          type="button"
+          class="button-icon"
+          [attr.aria-label]="'app.nav.logOut' | text"
+          [title]="'app.nav.logOut' | text"
+          (click)="logOut()"
+        >
           <svg lucideLogOut class="size-5" aria-hidden="true"></svg>
         </button>
       </div>
@@ -58,12 +56,33 @@ import { Logo } from './logo';
 })
 export class Layout {
   private readonly session = inject(SessionService);
+  private readonly router = inject(Router);
+  private readonly i18n = inject(I18n);
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map(() => this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+  protected readonly page = computed<Page>(() =>
+    this.url().startsWith('/settings') ? 'settings' : 'dashboard',
+  );
+  protected readonly pages = computed<Option<Page>[]>(() => [
+    { value: 'dashboard', label: this.i18n.text('app.nav.statement') },
+    { value: 'settings', label: this.i18n.text('app.nav.account') },
+  ]);
 
   constructor() {
     const toasts = inject(ToastService);
     inject(AccountService)
       .load()
       .subscribe({ error: (error: unknown) => toasts.error(describeError(error)) });
+  }
+
+  protected open(page: Page): void {
+    void this.router.navigate([page]);
   }
 
   protected logOut(): void {

@@ -41,15 +41,46 @@ jobs:
       - name: Build
         run: npm run build
 
-  image:
-    name: Docker image
+  browser:
+    name: Browser tests with the whole system
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    env:
+      POSTGRES_DATABASE: finances
+      POSTGRES_USER: finances
+      POSTGRES_PASSWORD: only-for-this-run
+      POSTGRES_PORT: 5432
+      POSTGRES_CREATE_DROP: update
+      JWT_EXPIRATION_TIME: 3600000
+      CORS_ALLOWED_ORIGINS: http://localhost:4200
+      SWAGGER_ENABLED: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build and open the website
+      - name: Check out the API
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ArielMAJ/finances-backend
+          path: backend
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Start the website, the API and the database
         run: |
+          SECRET_KEY=$(openssl rand -hex 32)
+          export SECRET_KEY
+          docker compose --project-directory backend up --build --detach
           docker compose up --build --wait --detach
-          grep -q '<app-root>' <<< "$(curl -fsS http://localhost:4200/dashboard)"
+          curl -fsS --retry 60 --retry-delay 2 --retry-all-errors http://localhost:8080/health
+      - name: Install
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Test
+        run: npm run e2e
+      - name: What the API said
+        if: failure()
+        run: docker compose --project-directory backend logs --tail 100
