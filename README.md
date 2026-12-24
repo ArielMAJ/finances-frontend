@@ -19,7 +19,7 @@ Or `docker compose up --build`, also at `http://localhost:4200`.
 
 ## Where things are
 
-- `src/app/core`: the login, the requests to the API and the calculations.
+- `src/app/core`: the login (its token stays in a cookie that only the API reads), the requests to the API and the calculations.
 - `src/app/pages`: one file for each page, which only loads when it opens.
 - `src/app/components`: what the pages share.
 - `src/styles.css`: the colors of the light and dark modes, which follow the system.

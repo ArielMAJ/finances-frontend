@@ -9,7 +9,7 @@ import { ToastService } from '../core/toast';
   template: `
     <div
       aria-live="polite"
-      class="pointer-events-none fixed inset-x-4 top-4 z-50 flex flex-col items-center gap-2 sm:top-auto sm:right-6 sm:bottom-6 sm:left-auto sm:items-end"
+      class="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col items-center gap-2 sm:right-6 sm:bottom-6 sm:left-auto sm:items-end"
     >
       @for (toast of toasts(); track toast.id) {
         <div
