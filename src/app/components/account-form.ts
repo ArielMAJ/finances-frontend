@@ -68,8 +68,8 @@ const sameAsPassword = (control: AbstractControl<string>): ValidationErrors | nu
       </app-field>
       <app-field
         for="password"
-        [label]="(user() ? 'account.currentOrNew' : 'account.password') | text"
-        [hint]="(user() ? 'account.currentOrNewHint' : 'account.passwordHint') | text"
+        [label]="(user() ? 'account.newPassword' : 'account.password') | text"
+        [hint]="(user() ? 'account.newPasswordHint' : 'account.passwordHint') | text"
         [control]="form.controls.password"
       >
         <input
@@ -83,7 +83,7 @@ const sameAsPassword = (control: AbstractControl<string>): ValidationErrors | nu
       </app-field>
       <app-field
         for="confirmation"
-        [label]="'account.repeat' | text"
+        [label]="(user() ? 'account.repeatNew' : 'account.repeat') | text"
         [control]="form.controls.confirmation"
       >
         <input
@@ -95,6 +95,24 @@ const sameAsPassword = (control: AbstractControl<string>): ValidationErrors | nu
           [type]="passwordType()"
         />
       </app-field>
+      @if (user()) {
+        <app-field
+          class="sm:col-span-2"
+          for="currentPassword"
+          [label]="'account.current' | text"
+          [hint]="'account.currentHint' | text"
+          [control]="form.controls.currentPassword"
+        >
+          <input
+            id="currentPassword"
+            class="input"
+            formControlName="currentPassword"
+            autocomplete="current-password"
+            aria-describedby="currentPassword-hint"
+            [type]="passwordType()"
+          />
+        </app-field>
+      }
       <label class="flex items-center gap-2 text-sm sm:col-span-2">
         <input
           type="checkbox"
@@ -114,7 +132,7 @@ export class AccountForm {
   readonly user = input<User | null>(null);
   readonly action = input.required<string>();
   readonly loading = input(false);
-  readonly save = output<Account>();
+  readonly save = output<Account & { currentPassword: string }>();
 
   protected readonly showPassword = signal(false);
   protected readonly passwordType = computed(() => (this.showPassword() ? 'text' : 'password'));
@@ -141,6 +159,11 @@ export class AccountForm {
       nonNullable: true,
       validators: [required, sameAsPassword],
     }),
+    /** Only to change an account */
+    currentPassword: new FormControl(
+      { value: '', disabled: true },
+      { nonNullable: true, validators: required },
+    ),
   });
 
   constructor() {
@@ -149,20 +172,26 @@ export class AccountForm {
     );
     effect(() => {
       const user = this.user();
-      if (user) this.form.reset({ ...user, password: '', confirmation: '' });
+      if (!user) return;
+      const { password, confirmation, currentPassword } = this.form.controls;
+      password.removeValidators(required);
+      confirmation.removeValidators(required);
+      currentPassword.enable();
+      this.form.reset({ ...user, password: '', confirmation: '', currentPassword: '' });
     });
   }
 
   protected submit(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.loading()) return;
-    const { name, email, age, accountNumber, password } = this.form.getRawValue();
+    const { name, email, age, accountNumber, password, currentPassword } = this.form.getRawValue();
     this.save.emit({
       name: name.trim(),
       email: email.trim(),
       age: Number(age),
       accountNumber: Number(accountNumber),
       password,
+      currentPassword,
     });
   }
 }

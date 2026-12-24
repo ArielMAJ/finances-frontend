@@ -1,18 +1,20 @@
 import { Component, inject, signal, viewChild } from '@angular/core';
-import { of, switchMap } from 'rxjs';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { switchMap } from 'rxjs';
 
 import { AccountForm } from '../components/account-form';
 import { ConfirmDialog } from '../components/confirm-dialog';
+import { Field } from '../components/field';
 import { AccountService } from '../core/account.service';
 import { describeError } from '../core/errors';
-import { Account } from '../core/models';
+import { Account, AccountUpdate } from '../core/models';
 import { SessionService } from '../core/session';
 import { ToastService } from '../core/toast';
 import { TextPipe } from '../i18n/i18n';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [AccountForm, ConfirmDialog, TextPipe],
+  imports: [AccountForm, ConfirmDialog, Field, ReactiveFormsModule, TextPipe],
   template: `
     <h1 class="mb-5 text-2xl font-bold text-heading">{{ 'account.mine' | text }}</h1>
     <div class="flex max-w-2xl flex-col gap-6">
@@ -27,11 +29,7 @@ import { TextPipe } from '../i18n/i18n';
       <section class="card p-6">
         <h2 class="text-lg font-bold text-heading">{{ 'account.delete' | text }}</h2>
         <p class="mt-1 mb-4">{{ 'account.deleteWarning' | text }}</p>
-        <button
-          type="button"
-          class="button-secondary text-expense!"
-          (click)="confirmation().open()"
-        >
+        <button type="button" class="button-secondary text-expense!" (click)="askToDelete()">
           {{ 'account.delete' | text }}
         </button>
       </section>
@@ -42,7 +40,24 @@ import { TextPipe } from '../i18n/i18n';
       [action]="'account.deleteConfirm' | text"
       [loading]="loading()"
       (confirmed)="delete()"
-    />
+    >
+      <app-field
+        for="deletePassword"
+        [label]="'account.current' | text"
+        [hint]="'account.currentHint' | text"
+        [control]="password"
+      >
+        <input
+          id="deletePassword"
+          type="password"
+          class="input"
+          autocomplete="current-password"
+          aria-describedby="deletePassword-hint"
+          [formControl]="password"
+          (keydown.enter)="delete()"
+        />
+      </app-field>
+    </app-confirm-dialog>
   `,
 })
 export class SettingsPage {
@@ -53,19 +68,19 @@ export class SettingsPage {
   protected readonly loading = signal(false);
   protected readonly confirmation = viewChild.required(ConfirmDialog);
 
-  protected update(account: Account): void {
-    const { password } = account;
-    const previousEmail = this.user()?.email;
+  protected readonly password = new FormControl('', {
+    nonNullable: true,
+    validators: Validators.required,
+  });
+
+  protected update({
+    password,
+    ...account
+  }: Account & Pick<AccountUpdate, 'currentPassword'>): void {
     this.loading.set(true);
     this.accounts
-      .update(account)
-      .pipe(
-        // The token has the e-mail in it, so a new e-mail needs a new token
-        switchMap(({ email }) =>
-          email === previousEmail ? of(null) : this.accounts.login({ email, password }),
-        ),
-        switchMap(() => this.accounts.load()),
-      )
+      .update({ ...account, newPassword: password || null })
+      .pipe(switchMap(() => this.accounts.load()))
       .subscribe({
         next: () => {
           this.loading.set(false);
@@ -75,9 +90,16 @@ export class SettingsPage {
       });
   }
 
+  protected askToDelete(): void {
+    this.password.reset();
+    this.confirmation().open();
+  }
+
   protected delete(): void {
+    this.password.markAsTouched();
+    if (this.password.invalid || this.loading()) return;
     this.loading.set(true);
-    this.accounts.delete().subscribe({
+    this.accounts.delete(this.password.value).subscribe({
       next: () => {
         this.confirmation().close();
         this.session.end();
