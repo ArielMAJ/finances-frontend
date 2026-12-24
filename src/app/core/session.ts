@@ -1,81 +1,88 @@
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { SESSION_EXPIRED } from './errors';
+import { environment } from '../../environments/environment';
 import { Login } from './models';
 import { ToastService } from './toast';
 
-interface Session {
-  token: string;
-  expiresAt: number;
-}
-
-const KEY = 'session';
-/** Ends a bit earlier than the token, so a request doesn't leave with one that is about to expire */
+const KEY = 'sessionExpiresAt';
+/** Where older versions kept the token */
+const OLD_KEYS = ['session', 'token', 'expiresAt'];
+/** Ends a bit earlier than the cookie, so a request doesn't leave with one that is about to expire */
 const MARGIN = 5000;
 
-const read = (): Session | null => {
+const read = (): number => {
   try {
-    const session = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Session> | null;
-    return typeof session?.token === 'string' && Number(session.expiresAt) > Date.now()
-      ? (session as Session)
-      : null;
+    OLD_KEYS.forEach((key) => localStorage.removeItem(key));
+    return Number(localStorage.getItem(KEY)) || 0;
   } catch {
-    return null;
+    return 0;
   }
 };
 
-const write = (session: Session | null) => {
+const write = (expiresAt: number) => {
   try {
-    if (session) localStorage.setItem(KEY, JSON.stringify(session));
+    if (expiresAt) localStorage.setItem(KEY, String(expiresAt));
     else localStorage.removeItem(KEY);
   } catch {
-    // Without storage, the login lasts until the page closes
+    // Without storage, the page asks for a new login when it reloads
   }
 };
 
-/** Keeps who is logged in, until the token expires */
+/**
+ * Knows until when somebody is logged in. The token itself is in a cookie that only the API reads,
+ * so no script of the page can take it.
+ */
 @Injectable({ providedIn: 'root' })
 export class SessionService {
+  private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly toasts = inject(ToastService);
-  private readonly session = signal(read());
+  private readonly expiresAt = signal(read());
   private timer?: ReturnType<typeof setTimeout>;
 
   constructor() {
     this.expireLater();
   }
 
-  get token(): string | null {
-    const session = this.session();
-    return session && session.expiresAt > Date.now() ? session.token : null;
+  get isActive(): boolean {
+    return this.expiresAt() > Date.now();
   }
 
-  start({ token, expiresIn }: Login): void {
-    this.save({ token, expiresAt: Date.now() + expiresIn - MARGIN });
+  start({ expiresIn }: Login): void {
+    this.save(Date.now() + expiresIn - MARGIN);
     this.expireLater();
   }
 
+  /** Logs out: the page forgets the login, and the API removes the cookie */
   end(): void {
-    clearTimeout(this.timer);
-    this.save(null);
-    void this.router.navigate(['/login']);
+    this.forget();
+    this.http.post<void>(`${environment.apiUrl}/auth/logout`, null).subscribe({
+      error: () => this.toasts.error('errors.logOut'),
+    });
   }
 
   expire(): void {
-    if (!this.session()) return;
-    this.end();
-    this.toasts.error(SESSION_EXPIRED);
+    if (!this.expiresAt()) return;
+    this.forget();
+    this.toasts.error('errors.expired');
   }
 
-  private save(session: Session | null): void {
-    this.session.set(session);
-    write(session);
+  private forget(): void {
+    clearTimeout(this.timer);
+    this.save(0);
+    void this.router.navigate(['/login']);
+  }
+
+  private save(expiresAt: number): void {
+    this.expiresAt.set(expiresAt);
+    write(expiresAt);
   }
 
   private expireLater(): void {
     clearTimeout(this.timer);
-    const session = this.session();
-    if (session) this.timer = setTimeout(() => this.expire(), session.expiresAt - Date.now());
+    if (this.expiresAt())
+      this.timer = setTimeout(() => this.expire(), this.expiresAt() - Date.now());
   }
 }

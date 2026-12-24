@@ -1,0 +1,20 @@
+{
+  "unknown": "Something went wrong. Try again.",
+  "offline": "We could not connect. Try again in a few minutes.",
+  "tooManyLogins": "Too many tries. Wait 15 minutes and try again.",
+  "expired": "Your session expired. Log in again.",
+  "logOut": "We could not finish logging out. It can take up to an hour to end by itself.",
+  "emailInUse": "This email is already in use.",
+  "numberInUse": "This account number is already in use.",
+  "wrongLogin": "Wrong email or password.",
+  "passwordTooLong": "This password is too long.",
+  "transactionGone": "This transaction no longer exists.",
+  "required": "Fill in this field.",
+  "email": "Type a complete email, like name@example.com.",
+  "min": "The minimum is {{min}}.",
+  "max": "The maximum is {{max}}.",
+  "minLength": "Use at least {{length}} characters.",
+  "maxLength": "Use up to {{length}} characters.",
+  "different": "The passwords are different.",
+  "numbersOnly": "Use only numbers."
+}

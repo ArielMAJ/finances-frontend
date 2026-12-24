@@ -4,41 +4,35 @@ import { Observable } from 'rxjs';
 
 import { describeError } from '../core/errors';
 import { Transaction } from '../core/models';
-import { formatMoney, parseMoney } from '../core/money';
+import { parseMoney } from '../core/money';
 import { ToastService } from '../core/toast';
 import { TransactionService } from '../core/transaction.service';
+import { I18n, TextPipe } from '../i18n/i18n';
 import { Dialog } from './dialog';
 import { Field } from './field';
+import { Option, Options } from './options';
 
 type Kind = 'income' | 'expense';
-
-const kinds: { value: Kind; label: string }[] = [
-  { value: 'expense', label: 'Saída' },
-  { value: 'income', label: 'Entrada' },
-];
 
 /** Adds a transaction, or changes the one that it opens with */
 @Component({
   selector: 'app-transaction-dialog',
-  imports: [Dialog, Field, ReactiveFormsModule],
+  imports: [Dialog, Field, Options, ReactiveFormsModule, TextPipe],
   template: `
-    <app-dialog [heading]="editing() ? 'Editar transação' : 'Nova transação'">
+    <app-dialog [heading]="(editing() ? 'transactions.editTitle' : 'transactions.new') | text">
       <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-3">
-        <fieldset class="mb-1 grid grid-cols-2 gap-1 rounded-xl bg-surface p-1">
-          <legend class="sr-only">Tipo</legend>
-          @for (kind of kinds; track kind.value) {
-            <label
-              class="cursor-pointer rounded-lg py-2 text-center font-medium text-muted transition-colors has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-red-600"
-              [class]="
-                kind.value === 'income' ? 'has-checked:bg-emerald-700' : 'has-checked:bg-red-700'
-              "
-            >
-              <input type="radio" class="sr-only" formControlName="kind" [value]="kind.value" />
-              {{ kind.label }}
-            </label>
-          }
-        </fieldset>
-        <app-field for="value" label="Valor" [control]="form.controls.value">
+        <app-options
+          class="mb-1"
+          [label]="'transactions.kind' | text"
+          [options]="kinds()"
+          [value]="kind()"
+          (valueChange)="kind.set($event)"
+        />
+        <app-field
+          for="value"
+          [label]="'transactions.value' | text"
+          [control]="form.controls.value"
+        >
           <input
             id="value"
             inputmode="numeric"
@@ -47,25 +41,29 @@ const kinds: { value: Kind; label: string }[] = [
             formControlName="value"
             aria-describedby="value-hint"
             autofocus
-            placeholder="R$ 0,00"
+            [placeholder]="i18n.money(0)"
             (input)="mask($event)"
             (focus)="moveToEnd($event)"
             (click)="moveToEnd($event)"
           />
         </app-field>
-        <app-field for="description" label="Descrição" [control]="form.controls.description">
+        <app-field
+          for="description"
+          [label]="'transactions.description' | text"
+          [control]="form.controls.description"
+        >
           <input
             id="description"
             class="input"
             maxlength="100"
             autocomplete="off"
-            placeholder="Mercado, salário..."
+            [placeholder]="'transactions.example' | text"
             formControlName="description"
             aria-describedby="description-hint"
           />
         </app-field>
         <button class="button-primary" [disabled]="loading()">
-          {{ loading() ? 'Salvando...' : 'Salvar' }}
+          {{ (loading() ? 'transactions.saving' : 'transactions.save') | text }}
         </button>
       </form>
     </app-dialog>
@@ -81,10 +79,14 @@ export class TransactionDialog {
   private readonly transaction = signal<Transaction | null>(null);
   protected readonly editing = computed(() => this.transaction() !== null);
   protected readonly loading = signal(false);
-  protected readonly kinds = kinds;
+  protected readonly i18n = inject(I18n);
+  protected readonly kind = signal<Kind>('expense');
+  protected readonly kinds = computed<Option<Kind>[]>(() => [
+    { value: 'expense', label: this.i18n.text('transactions.out'), thumb: 'bg-red-700' },
+    { value: 'income', label: this.i18n.text('transactions.in'), thumb: 'bg-emerald-700' },
+  ]);
 
   protected readonly form = new FormGroup({
-    kind: new FormControl<Kind>('expense', { nonNullable: true }),
     value: new FormControl('', {
       nonNullable: true,
       validators: [
@@ -100,9 +102,9 @@ export class TransactionDialog {
 
   open(transaction: Transaction | null = null): void {
     this.transaction.set(transaction);
+    this.kind.set(transaction && transaction.value > 0 ? 'income' : 'expense');
     this.form.reset({
-      kind: transaction && transaction.value > 0 ? 'income' : 'expense',
-      value: transaction ? formatMoney(Math.abs(transaction.value)) : '',
+      value: transaction ? this.i18n.money(Math.abs(transaction.value)) : '',
       description: transaction?.description ?? '',
     });
     this.dialog().open();
@@ -110,7 +112,7 @@ export class TransactionDialog {
 
   protected mask(event: Event): void {
     const value = parseMoney((event.target as HTMLInputElement).value);
-    this.form.controls.value.setValue(formatMoney(value));
+    this.form.controls.value.setValue(this.i18n.money(value));
   }
 
   /** The digits enter from the right, so typing in the middle would give another value */
@@ -124,9 +126,12 @@ export class TransactionDialog {
     this.form.markAllAsTouched();
     if (this.form.invalid || this.loading()) return;
 
-    const { kind, value, description } = this.form.getRawValue();
+    const { value, description } = this.form.getRawValue();
     const amount = parseMoney(value);
-    const data = { value: kind === 'income' ? amount : -amount, description: description.trim() };
+    const data = {
+      value: this.kind() === 'income' ? amount : -amount,
+      description: description.trim(),
+    };
     const transaction = this.transaction();
     const request: Observable<unknown> = transaction
       ? this.transactions.update(transaction.id, data)
@@ -137,7 +142,7 @@ export class TransactionDialog {
       next: () => {
         this.loading.set(false);
         this.dialog().close();
-        this.toasts.success(transaction ? 'Transação atualizada.' : 'Transação adicionada.');
+        this.toasts.success(transaction ? 'transactions.updated' : 'transactions.added');
         this.saved.emit();
       },
       error: (error: unknown) => {

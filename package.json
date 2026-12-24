@@ -1,12 +1,13 @@
 {
   "name": "finances-manager",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
     "test": "ng test --watch=false",
-    "lint": "prettier --write src && eslint --fix --max-warnings=0 src",
-    "check": "prettier --check src && eslint --max-warnings=0 src && ng test --watch=false"
+    "lint": "prettier --write src e2e && eslint --fix --max-warnings=0 src e2e",
+    "check": "prettier --check src e2e && eslint --max-warnings=0 src e2e && ng test --watch=false",
+    "e2e": "playwright test"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -18,7 +19,9 @@
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@fontsource-variable/inter": "^5.3.2",
+    "@jsverse/transloco": "^8.4.1",
     "@lucide/angular": "^1.96.0",
+    "country-flag-icons": "^1.6.20",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -27,6 +30,7 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.1.12",
     "angular-eslint": "^22.9.0",
     "eslint": "^10.17.0",

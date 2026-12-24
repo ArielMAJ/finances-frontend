@@ -1,25 +1,22 @@
-import { registerLocaleData } from '@angular/common';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import localePt from '@angular/common/locales/pt';
-import {
-  ApplicationConfig,
-  DEFAULT_CURRENCY_CODE,
-  LOCALE_ID,
-  provideBrowserGlobalErrorListeners,
-} from '@angular/core';
-import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
+import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter, TitleStrategy } from '@angular/router';
+import { provideTransloco } from '@jsverse/transloco';
 
 import { routes } from './app.routes';
 import { apiInterceptor } from './core/api.interceptor';
-
-registerLocaleData(localePt);
+import { texts } from './i18n/languages';
+import { TranslatedTitle } from './i18n/title';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(withFetch(), withInterceptors([apiInterceptor])),
-    provideRouter(routes, withComponentInputBinding(), withViewTransitions()),
-    { provide: LOCALE_ID, useValue: 'pt' },
-    { provide: DEFAULT_CURRENCY_CODE, useValue: 'BRL' },
+    provideRouter(routes),
+    // The texts themselves are in i18n/languages.ts
+    provideTransloco({
+      config: { availableLangs: Object.keys(texts), defaultLang: 'en', prodMode: !isDevMode() },
+    }),
+    { provide: TitleStrategy, useClass: TranslatedTitle },
   ],
 };

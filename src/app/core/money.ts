@@ -1,10 +1,7 @@
 import { Transaction } from './models';
 
-const format = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 /** 999 billion, so the cents stay exact */
 const MAX_DIGITS = 14;
-
-export const formatMoney = (value: number): string => format.format(value);
 
 /** The digits enter from the right, as in a payment machine: "1234" is R$ 12,34 */
 export const parseMoney = (text: string): number =>

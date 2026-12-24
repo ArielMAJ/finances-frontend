@@ -8,20 +8,17 @@ import { SessionService } from './session';
 /** The server sleeps when nobody uses it, and can take more than a minute to wake up */
 const TIMEOUT = 120_000;
 
-/** The token only goes to our API */
+/** The cookie of the login only goes to our API */
 export const apiInterceptor: HttpInterceptorFn = (request, next) => {
   if (!request.url.startsWith(`${environment.apiUrl}/`)) return next(request);
 
   const session = inject(SessionService);
-  const token = session.token;
-  const authenticated = token
-    ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-    : request;
+  const wasActive = session.isActive;
 
-  return next(authenticated).pipe(
+  return next(request.clone({ withCredentials: true })).pipe(
     timeout(TIMEOUT),
     catchError((error: unknown) => {
-      if (token && error instanceof HttpErrorResponse && error.status === 401) session.expire();
+      if (wasActive && error instanceof HttpErrorResponse && error.status === 401) session.expire();
       return throwError(() => error);
     }),
   );

@@ -1,0 +1,20 @@
+{
+  "unknown": "Algo deu errado. Tente novamente.",
+  "offline": "Não foi possível conectar. Tente novamente em alguns minutos.",
+  "tooManyLogins": "Muitas tentativas de entrar. Espere 15 minutos e tente novamente.",
+  "expired": "Sua sessão expirou. Entre novamente.",
+  "logOut": "Não foi possível concluir a saída. A sessão pode levar até uma hora para terminar sozinha.",
+  "emailInUse": "Este e-mail já está em uso.",
+  "numberInUse": "Este número de conta já está em uso.",
+  "wrongLogin": "E-mail ou senha incorretos.",
+  "passwordTooLong": "A senha é longa demais.",
+  "transactionGone": "Esta transação não existe mais.",
+  "required": "Preencha este campo.",
+  "email": "Digite um e-mail completo, como nome@exemplo.com.",
+  "min": "O mínimo é {{min}}.",
+  "max": "O máximo é {{max}}.",
+  "minLength": "Use pelo menos {{length}} caracteres.",
+  "maxLength": "Use no máximo {{length}} caracteres.",
+  "different": "As senhas não são iguais.",
+  "numbersOnly": "Use só números."
+}
