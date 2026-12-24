@@ -34,6 +34,10 @@
   --thumb: #454545;
 }
 
+/* With little height, as when the keyboard of a phone is open. See core/visible-area.ts */
+@custom-variant short (&:is(:root[data-short] dialog, :root[data-short] dialog *));
+@custom-variant tiny (&:is(:root[data-tiny] dialog, :root[data-tiny] dialog *));
+
 @theme inline {
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --color-surface: var(--surface);
@@ -56,6 +60,11 @@
     scrollbar-gutter: stable;
   }
 
+  /* The page stays still behind an open dialog */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
   body {
     @apply bg-surface font-sans text-body antialiased;
   }
@@ -75,6 +84,15 @@
 
 @utility card {
   @apply rounded-2xl border border-line bg-card shadow-sm;
+}
+
+/* A dialog that stays inside of what the keyboard doesn't cover */
+@utility visible-area {
+  inset-block: var(--covered-top, 0px) var(--covered-bottom, 0px);
+  max-height: calc(100% - var(--covered-top, 0px) - var(--covered-bottom, 0px) - 1rem);
+  transition:
+    inset 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    padding 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @utility button {

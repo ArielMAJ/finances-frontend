@@ -12,7 +12,7 @@ import { TextPipe } from '../i18n/i18n';
       #list
       popover="manual"
       aria-live="polite"
-      class="pointer-events-none fixed inset-x-4 top-auto bottom-24 m-0 w-auto overflow-visible border-0 bg-transparent p-0 z-50 flex flex-col items-center gap-2 sm:right-6 sm:bottom-6 sm:left-auto sm:w-96 sm:items-end"
+      class="pointer-events-none fixed inset-x-4 top-auto bottom-24 in-data-short:top-[calc(var(--covered-top,0px)+0.5rem)] in-data-short:bottom-auto m-0 w-auto overflow-visible border-0 bg-transparent p-0 z-50 flex flex-col items-center gap-2 sm:right-6 sm:bottom-6 sm:left-auto sm:w-96 sm:items-end"
     >
       @for (toast of toasts(); track toast.id) {
         <div
