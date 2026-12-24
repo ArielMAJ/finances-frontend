@@ -4,7 +4,6 @@ export interface Credentials {
 }
 
 export interface Login {
-  token: string;
   /** In milliseconds */
   expiresIn: number;
 }

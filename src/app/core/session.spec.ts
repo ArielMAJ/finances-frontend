@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 
 import { environment } from '../../environments/environment';
 import { apiInterceptor } from './api.interceptor';
+import { Login } from './models';
 import { SessionService } from './session';
 
 const url = `${environment.apiUrl}/user/me`;
@@ -27,40 +28,52 @@ describe('session', () => {
 
   beforeEach(() => localStorage.clear());
 
-  it('sends the token only to the API', () => {
-    const { session, http, server } = setUp();
-    session.start({ token: 'abc', expiresIn: 60_000 });
+  it('sends the cookie only to the API', () => {
+    const { http, server } = setUp();
 
     http.get(url).subscribe();
     http.get('https://example.com/').subscribe();
 
-    expect(server.expectOne(url).request.headers.get('Authorization')).toBe('Bearer abc');
-    expect(server.expectOne('https://example.com/').request.headers.has('Authorization')).toBe(
-      false,
-    );
+    expect(server.expectOne(url).request.withCredentials).toBe(true);
+    expect(server.expectOne('https://example.com/').request.withCredentials).toBe(false);
   });
 
-  it('ends when the API refuses the token', () => {
+  it('never keeps the token in the page', () => {
+    localStorage.setItem('session', JSON.stringify({ token: 'old' }));
+    const { session } = setUp();
+    session.start({ token: 'abc', expiresIn: 60_000 } as Login);
+
+    expect(session.isActive).toBe(true);
+    expect(Object.keys(localStorage)).toEqual(['sessionExpiresAt']);
+    expect(localStorage.getItem('sessionExpiresAt')).toMatch(/^\d+$/);
+  });
+
+  it('ends when the API refuses the login', () => {
     const { session, http, server } = setUp();
-    session.start({ token: 'abc', expiresIn: 60_000 });
+    session.start({ expiresIn: 60_000 });
 
     http.get(url).subscribe({ error: () => undefined });
     server.expectOne(url).flush({}, { status: 401, statusText: 'Unauthorized' });
 
-    expect(session.token).toBeNull();
-    expect(localStorage.getItem('session')).toBeNull();
+    expect(session.isActive).toBe(false);
+    expect(localStorage.length).toBe(0);
   });
 
-  it('does not take back a token that expired', () => {
-    localStorage.setItem('session', JSON.stringify({ token: 'abc', expiresAt: Date.now() - 1 }));
-    expect(setUp().session.token).toBeNull();
+  it('asks the API to remove the cookie on logout', () => {
+    const { session, server } = setUp();
+    session.start({ expiresIn: 60_000 });
+    session.end();
+
+    expect(session.isActive).toBe(false);
+    expect(server.expectOne(`${environment.apiUrl}/auth/logout`).request.method).toBe('POST');
   });
 
-  it('takes back one that still works', () => {
-    localStorage.setItem(
-      'session',
-      JSON.stringify({ token: 'abc', expiresAt: Date.now() + 60_000 }),
-    );
-    expect(setUp().session.token).toBe('abc');
+  it('takes back a login that still works, and not one that expired', () => {
+    localStorage.setItem('sessionExpiresAt', String(Date.now() + 60_000));
+    expect(setUp().session.isActive).toBe(true);
+
+    TestBed.resetTestingModule();
+    localStorage.setItem('sessionExpiresAt', String(Date.now() - 1));
+    expect(setUp().session.isActive).toBe(false);
   });
 });
