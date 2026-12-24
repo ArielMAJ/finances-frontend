@@ -31,3 +31,24 @@ export const drag = async (page: Page, option: Locator, parts: number, steps = 8
   await page.mouse.down();
   await page.mouse.move(x + width / 2 + width * parts, y + height / 2, { steps });
 };
+
+export const password = 'a good password';
+
+/** The API refuses an account number or an email that somebody already has */
+export const newPerson = () => {
+  const number = Date.now() * 100 + Math.floor(Math.random() * 100);
+  return { email: `person${number}@example.com`, number: String(number) };
+};
+
+export const signUp = async (page: Page, person = newPerson()) => {
+  await page.goto('/register');
+  await page.getByLabel('Nome').fill('Ana Teste');
+  await page.getByLabel('E-mail').fill(person.email);
+  await page.getByLabel('Idade').fill('30');
+  await page.getByLabel('Número da conta').fill(person.number);
+  await page.getByLabel('Senha', { exact: true }).fill(password);
+  await page.getByLabel('Repita a senha').fill(password);
+  await page.getByRole('button', { name: 'Criar conta' }).click();
+  await expect(page.getByRole('heading', { name: 'Olá, Ana!' })).toBeVisible();
+  return person;
+};

@@ -8,8 +8,9 @@ import { Dialog } from './dialog';
   imports: [Dialog, TextPipe],
   template: `
     <app-dialog [heading]="heading()">
-      <p>{{ text() }}</p>
-      <div class="mt-6 flex justify-end gap-3">
+      <p class="mb-4 short:mb-2">{{ text() }}</p>
+      <ng-content />
+      <div class="mt-4 flex short:mt-3 justify-end gap-3">
         <button type="button" class="button-secondary" autofocus (click)="dialog().close()">
           {{ 'app.cancel' | text }}
         </button>

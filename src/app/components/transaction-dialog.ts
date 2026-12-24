@@ -20,9 +20,13 @@ type Kind = 'income' | 'expense';
   imports: [Dialog, Field, Options, ReactiveFormsModule, TextPipe],
   template: `
     <app-dialog [heading]="(editing() ? 'transactions.editTitle' : 'transactions.new') | text">
-      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-3">
+      <form
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        class="grid gap-3 tiny:grid-cols-2 tiny:sm:grid-cols-[1fr_1fr_auto] tiny:gap-2"
+      >
         <app-options
-          class="mb-1"
+          class="mb-1 tiny:col-span-full short:mb-0"
           [label]="'transactions.kind' | text"
           [options]="kinds()"
           [value]="kind()"
@@ -36,8 +40,9 @@ type Kind = 'income' | 'expense';
           <input
             id="value"
             inputmode="numeric"
+            enterkeyhint="done"
             autocomplete="off"
-            class="input text-2xl font-bold"
+            class="input text-2xl font-bold short:py-1.5 tiny:text-xl"
             formControlName="value"
             aria-describedby="value-hint"
             autofocus
@@ -54,7 +59,8 @@ type Kind = 'income' | 'expense';
         >
           <input
             id="description"
-            class="input"
+            class="input short:py-2"
+            enterkeyhint="done"
             maxlength="100"
             autocomplete="off"
             [placeholder]="'transactions.example' | text"
@@ -62,7 +68,10 @@ type Kind = 'income' | 'expense';
             aria-describedby="description-hint"
           />
         </app-field>
-        <button class="button-primary" [disabled]="loading()">
+        <button
+          class="button-primary tiny:col-span-full tiny:sm:col-span-1 tiny:sm:mt-6 tiny:sm:self-start"
+          [disabled]="loading()"
+        >
           {{ (loading() ? 'transactions.saving' : 'transactions.save') | text }}
         </button>
       </form>

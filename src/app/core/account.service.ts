@@ -3,7 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { Account, Credentials, Login, User } from './models';
+import { Account, AccountUpdate, Credentials, Login, User } from './models';
 import { SessionService } from './session';
 
 @Injectable({ providedIn: 'root' })
@@ -30,13 +30,13 @@ export class AccountService {
       .pipe(tap((user) => this.current.set(user)));
   }
 
-  update(account: Account): Observable<User> {
+  update(account: AccountUpdate): Observable<User> {
     return this.http
       .put<User>(`${environment.apiUrl}/user/me`, account)
       .pipe(tap((user) => this.current.set(user)));
   }
 
-  delete(): Observable<void> {
-    return this.http.delete<void>(`${environment.apiUrl}/user/me`);
+  delete(currentPassword: string): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/user/me`, { body: { currentPassword } });
   }
 }

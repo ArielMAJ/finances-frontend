@@ -25,10 +25,12 @@ const describe = ({ errors }: AbstractControl): Message | null => {
   selector: 'app-field',
   imports: [TextPipe],
   template: `
-    <label class="mb-1.5 block text-sm font-medium text-heading" [for]="for()">{{ label() }}</label>
+    <label class="mb-1.5 block short:mb-1 text-sm font-medium text-heading" [for]="for()">{{
+      label()
+    }}</label>
     <ng-content />
     <p
-      class="mt-1 min-h-5 text-sm"
+      class="mt-1 min-h-5 text-sm transition-[min-height,margin] duration-200 short:mt-0 short:min-h-0 tiny:text-xs"
       [class]="error() ? 'text-expense' : 'text-muted'"
       [id]="for() + '-hint'"
     >

@@ -10,11 +10,9 @@
   "age": "Age",
   "number": "Account number",
   "password": "Password",
-  "currentOrNew": "Current password or a new one",
   "repeat": "Repeat the password",
   "show": "Show the password",
   "passwordHint": "Use at least 8 characters.",
-  "currentOrNewHint": "What you type here becomes your password.",
   "mine": "My account",
   "save": "Save",
   "updated": "Account updated.",
@@ -23,5 +21,10 @@
   "deleteConfirm": "Delete",
   "deleteWarning": "You lose access to the account and its transactions.",
   "deleteForever": "You lose access to the account and its transactions. This can't be undone.",
-  "deleted": "Account deleted."
+  "deleted": "Account deleted.",
+  "newPassword": "New password",
+  "newPasswordHint": "Leave it empty to keep the current one.",
+  "repeatNew": "Repeat the new password",
+  "current": "Current password",
+  "currentHint": "To confirm that it is you."
 }

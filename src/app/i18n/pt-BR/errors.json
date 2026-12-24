@@ -16,5 +16,8 @@
   "minLength": "Use pelo menos {{length}} caracteres.",
   "maxLength": "Use no máximo {{length}} caracteres.",
   "different": "As senhas não são iguais.",
-  "numbersOnly": "Use só números."
+  "numbersOnly": "Use só números.",
+  "wrongPassword": "A senha atual está incorreta.",
+  "tooMany": "Muitas tentativas. Espere um pouco e tente novamente.",
+  "limit": "Você chegou ao limite de transações da sua conta."
 }
