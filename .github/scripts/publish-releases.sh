@@ -11,8 +11,12 @@ echo "Last published: ${LAST:-none}"
 
 while read -r COMMIT VERSION; do
   is_newer "$VERSION" "${LAST:-0.0.0}" || continue
-  gh release create "$VERSION" --target "$COMMIT" --title "$VERSION" --latest \
-    --generate-notes ${LAST:+--notes-start-tag "$LAST"}
+  if ! gh release create "$VERSION" --target "$COMMIT" --title "$VERSION" --latest \
+    --generate-notes ${LAST:+--notes-start-tag "$LAST"}; then
+    # GitHub refuses the older versions whose workflows are not the ones of now. They shouldn't hold the next ones
+    echo "::warning::Publish $VERSION by hand: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/new?tag=$VERSION&target=$COMMIT&title=$VERSION"
+    continue
+  fi
   LAST=$VERSION
   PUBLISHED=$VERSION
 done < <(git log --first-parent --merges --reverse --format='%H %s' |
