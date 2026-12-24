@@ -2,10 +2,11 @@ import { Component, inject } from '@angular/core';
 import { LucideX } from '@lucide/angular';
 
 import { ToastService } from '../core/toast';
+import { TextPipe } from '../i18n/i18n';
 
 @Component({
   selector: 'app-toasts',
-  imports: [LucideX],
+  imports: [LucideX, TextPipe],
   template: `
     <div
       aria-live="polite"
@@ -13,15 +14,16 @@ import { ToastService } from '../core/toast';
     >
       @for (toast of toasts(); track toast.id) {
         <div
+          animate.enter="fade-in"
           class="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl py-2 pr-2 pl-4 text-white shadow-lg"
           [class]="toast.kind === 'success' ? 'bg-emerald-700' : 'bg-red-700'"
           [attr.role]="toast.kind === 'error' ? 'alert' : null"
         >
-          <p class="flex-1 text-sm font-medium">{{ toast.text }}</p>
+          <p class="flex-1 text-sm font-medium">{{ toast.text | text }}</p>
           <button
             type="button"
-            aria-label="Fechar aviso"
-            class="grid size-8 place-items-center rounded-lg hover:bg-black/20"
+            [attr.aria-label]="'app.closeNotice' | text"
+            class="grid size-9 place-items-center rounded-lg hover:bg-black/20"
             (click)="dismiss(toast.id)"
           >
             <svg lucideX class="size-4"></svg>

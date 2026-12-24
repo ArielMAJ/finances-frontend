@@ -1,0 +1,32 @@
+{
+  "name": "Finances Manager",
+  "about": "Made by",
+  "sourceCode": "Source code",
+  "nav": {
+    "label": "Pages",
+    "statement": "Statement",
+    "account": "Account",
+    "logOut": "Log out"
+  },
+  "preferences": {
+    "title": "Language and appearance",
+    "language": "Language",
+    "appearance": "Appearance",
+    "automatic": "Automatic",
+    "light": "Light",
+    "dark": "Dark",
+    "darkMode": "Dark mode"
+  },
+  "titles": {
+    "login": "Log in",
+    "register": "Create account",
+    "dashboard": "Statement",
+    "settings": "My account"
+  },
+  "cancel": "Cancel",
+  "close": "Close",
+  "closeNotice": "Close notice",
+  "wait": "One moment...",
+  "tryAgain": "Try again",
+  "wakingUp": "We are getting everything ready. The first visit can take about a minute."
+}

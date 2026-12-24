@@ -3,23 +3,27 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl } from '@angular/forms';
 import { startWith, switchMap } from 'rxjs';
 
-const describe = (control: AbstractControl): string | null => {
-  const errors = control.errors;
+import { TextPipe } from '../i18n/i18n';
+import { Message } from '../i18n/languages';
+
+const describe = ({ errors }: AbstractControl): Message | null => {
   if (!errors) return null;
-  if (errors['required']) return 'Preencha este campo.';
-  if (errors['email']) return 'O e-mail é inválido.';
-  if (errors['min']) return `O mínimo é ${errors['min'].min}.`;
-  if (errors['max']) return `O máximo é ${errors['max'].max}.`;
+  if (errors['required']) return { key: 'errors.required' };
+  if (errors['email']) return { key: 'errors.email' };
+  if (errors['pattern']) return { key: 'errors.numbersOnly' };
+  if (errors['min']) return { key: 'errors.min', params: { min: errors['min'].min } };
+  if (errors['max']) return { key: 'errors.max', params: { max: errors['max'].max } };
   if (errors['minlength'])
-    return `Use pelo menos ${errors['minlength'].requiredLength} caracteres.`;
-  if (errors['maxlength']) return `Use no máximo ${errors['maxlength'].requiredLength} caracteres.`;
-  if (errors['passwordsDoNotMatch']) return 'As senhas não são iguais.';
-  return 'Valor inválido.';
+    return { key: 'errors.minLength', params: { length: errors['minlength'].requiredLength } };
+  if (errors['maxlength'])
+    return { key: 'errors.maxLength', params: { length: errors['maxlength'].requiredLength } };
+  return { key: 'errors.different' };
 };
 
 /** A label, the input that goes inside, and what is wrong with it */
 @Component({
   selector: 'app-field',
+  imports: [TextPipe],
   template: `
     <label class="mb-1.5 block text-sm font-medium text-heading" [for]="for()">{{ label() }}</label>
     <ng-content />
@@ -28,7 +32,11 @@ const describe = (control: AbstractControl): string | null => {
       [class]="error() ? 'text-expense' : 'text-muted'"
       [id]="for() + '-hint'"
     >
-      {{ error() ?? hint() }}
+      @if (error(); as message) {
+        {{ message.key | text: message.params }}
+      } @else {
+        {{ hint() }}
+      }
     </p>
   `,
   host: { class: 'block' },

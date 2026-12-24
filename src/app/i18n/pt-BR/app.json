@@ -1,0 +1,32 @@
+{
+  "name": "Finances Manager",
+  "about": "Feito por",
+  "sourceCode": "Código-fonte",
+  "nav": {
+    "label": "Páginas",
+    "statement": "Extrato",
+    "account": "Conta",
+    "logOut": "Sair"
+  },
+  "preferences": {
+    "title": "Idioma e aparência",
+    "language": "Idioma",
+    "appearance": "Aparência",
+    "automatic": "Automático",
+    "light": "Claro",
+    "dark": "Escuro",
+    "darkMode": "Modo escuro"
+  },
+  "titles": {
+    "login": "Entrar",
+    "register": "Criar conta",
+    "dashboard": "Extrato",
+    "settings": "Minha conta"
+  },
+  "cancel": "Cancelar",
+  "close": "Fechar",
+  "closeNotice": "Fechar aviso",
+  "wait": "Aguarde...",
+  "tryAgain": "Tentar de novo",
+  "wakingUp": "Estamos preparando tudo. O primeiro acesso pode levar cerca de um minuto."
+}

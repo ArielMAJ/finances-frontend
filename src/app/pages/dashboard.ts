@@ -1,4 +1,3 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import {
   LucideArrowDownLeft,
@@ -9,33 +8,32 @@ import {
 } from '@lucide/angular';
 
 import { ConfirmDialog } from '../components/confirm-dialog';
+import { Option, Options } from '../components/options';
 import { TransactionDialog } from '../components/transaction-dialog';
 import { AccountService } from '../core/account.service';
 import { describeError } from '../core/errors';
 import { Transaction } from '../core/models';
-import { formatMoney, summarize } from '../core/money';
+import { summarize } from '../core/money';
+import { SmoothHeight } from '../core/smooth-height';
 import { ToastService } from '../core/toast';
 import { TransactionService } from '../core/transaction.service';
+import { I18n, TextPipe } from '../i18n/i18n';
+import { TextKey } from '../i18n/languages';
 
 type Filter = 'all' | 'income' | 'expense';
-
-const filters: { value: Filter; label: string }[] = [
-  { value: 'all', label: 'Todas' },
-  { value: 'income', label: 'Entradas' },
-  { value: 'expense', label: 'Saídas' },
-];
 
 @Component({
   selector: 'app-dashboard-page',
   imports: [
     ConfirmDialog,
-    CurrencyPipe,
-    DatePipe,
     LucideArrowDownLeft,
     LucideArrowUpRight,
     LucidePencil,
     LucidePlus,
     LucideTrash2,
+    Options,
+    SmoothHeight,
+    TextPipe,
     TransactionDialog,
   ],
   templateUrl: './dashboard.html',
@@ -46,12 +44,17 @@ export class DashboardPage {
   private readonly dialog = viewChild.required(TransactionDialog);
   private readonly confirmation = viewChild.required(ConfirmDialog);
 
+  protected readonly i18n = inject(I18n);
   protected readonly user = inject(AccountService).user;
   protected readonly transactions = signal<Transaction[] | null>(null);
-  protected readonly error = signal<string | null>(null);
+  protected readonly error = signal<TextKey | null>(null);
   protected readonly search = signal('');
   protected readonly filter = signal<Filter>('all');
-  protected readonly filters = filters;
+  protected readonly filters = computed<Option<Filter>[]>(() => [
+    { value: 'all', label: this.i18n.text('transactions.all') },
+    { value: 'income', label: this.i18n.text('transactions.income') },
+    { value: 'expense', label: this.i18n.text('transactions.expenses') },
+  ]);
   protected readonly toDelete = signal<Transaction | null>(null);
   protected readonly deleting = signal(false);
 
@@ -62,13 +65,14 @@ export class DashboardPage {
     return (this.transactions() ?? []).filter(
       ({ value, description }) =>
         (filter === 'all' || (filter === 'income') === value > 0) &&
-        (description.toLowerCase().includes(text) || formatMoney(value).includes(text)),
+        (description.toLowerCase().includes(text) ||
+          this.i18n.money(value).toLowerCase().includes(text)),
     );
   });
   protected readonly deletionText = computed(() => {
     const transaction = this.toDelete();
     if (!transaction) return '';
-    const value = formatMoney(transaction.value);
+    const value = this.i18n.money(transaction.value);
     return transaction.description ? `${transaction.description}, ${value}.` : `${value}.`;
   });
 
@@ -109,7 +113,7 @@ export class DashboardPage {
       next: () => {
         this.deleting.set(false);
         this.confirmation().close();
-        this.toasts.success('Transação excluída.');
+        this.toasts.success('transactions.deleted');
         this.load();
       },
       error: (error: unknown) => {

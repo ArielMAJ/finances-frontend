@@ -8,37 +8,38 @@ import { describeError } from '../core/errors';
 import { Account } from '../core/models';
 import { SessionService } from '../core/session';
 import { ToastService } from '../core/toast';
+import { TextPipe } from '../i18n/i18n';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [AccountForm, ConfirmDialog],
+  imports: [AccountForm, ConfirmDialog, TextPipe],
   template: `
-    <h1 class="mb-5 text-2xl font-bold text-heading">Minha conta</h1>
+    <h1 class="mb-5 text-2xl font-bold text-heading">{{ 'account.mine' | text }}</h1>
     <div class="flex max-w-2xl flex-col gap-6">
       <section class="card p-6">
         <app-account-form
-          action="Salvar"
+          [action]="'account.save' | text"
           [user]="user()"
           [loading]="loading()"
           (save)="update($event)"
         />
       </section>
       <section class="card p-6">
-        <h2 class="text-lg font-bold text-heading">Excluir a conta</h2>
-        <p class="mt-1 mb-4">Você perde o acesso à conta e às suas transações.</p>
+        <h2 class="text-lg font-bold text-heading">{{ 'account.delete' | text }}</h2>
+        <p class="mt-1 mb-4">{{ 'account.deleteWarning' | text }}</p>
         <button
           type="button"
           class="button-secondary text-expense!"
           (click)="confirmation().open()"
         >
-          Excluir a conta
+          {{ 'account.delete' | text }}
         </button>
       </section>
     </div>
     <app-confirm-dialog
-      heading="Excluir a conta?"
-      text="Você perde o acesso à conta e às suas transações. Isso não pode ser desfeito."
-      action="Excluir"
+      [heading]="'account.deleteQuestion' | text"
+      [text]="'account.deleteForever' | text"
+      [action]="'account.deleteConfirm' | text"
       [loading]="loading()"
       (confirmed)="delete()"
     />
@@ -68,7 +69,7 @@ export class SettingsPage {
       .subscribe({
         next: () => {
           this.loading.set(false);
-          this.toasts.success('Dados atualizados.');
+          this.toasts.success('account.updated');
         },
         error: (error: unknown) => this.fail(error),
       });
@@ -80,7 +81,7 @@ export class SettingsPage {
       next: () => {
         this.confirmation().close();
         this.session.end();
-        this.toasts.success('Conta excluída.');
+        this.toasts.success('account.deleted');
       },
       error: (error: unknown) => this.fail(error),
     });
