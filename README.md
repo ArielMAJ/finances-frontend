@@ -34,4 +34,4 @@ Or `docker compose up --build`, also at `http://localhost:4200`.
 1. A pull request to `dev` runs CI: commit messages, format, lint, tests, known vulnerabilities, the build,
    and a browser that uses the whole system.
 2. What gets to `dev` runs CI again and creates the release branch, with the version that the commits ask for.
-3. Vercel deploys what gets to `main`.
+3. Vercel deploys what gets to `main`, and `publish-release.yml` publishes the version on GitHub, with its tag.
