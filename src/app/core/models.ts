@@ -23,6 +23,12 @@ export interface Account extends Credentials {
   accountNumber: number;
 }
 
+/** The API asks for the current password again, and only changes it when there is a new one */
+export interface AccountUpdate extends Omit<Account, 'password'> {
+  currentPassword: string;
+  newPassword: string | null;
+}
+
 /** Money that came in when the value is positive, and that went out when it is negative */
 export interface Transaction {
   id: number;

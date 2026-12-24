@@ -14,7 +14,13 @@ describe('describeError', () => {
   });
 
   it('explains the block and the server that does not answer', () => {
-    expect(describeError(answer(429))).toBe('errors.tooManyLogins');
+    expect(describeError(answer(429, 'Too many failed login attempts. Try again later.'))).toBe(
+      'errors.tooManyLogins',
+    );
+    expect(describeError(answer(429))).toBe('errors.tooMany');
+    expect(describeError(answer(409, 'You reached the limit of 5 transactions.'))).toBe(
+      'errors.limit',
+    );
     expect(describeError(answer(0))).toBe('errors.offline');
   });
 

@@ -54,6 +54,9 @@ jobs:
       JWT_EXPIRATION_TIME: 3600000
       CORS_ALLOWED_ORIGINS: http://localhost:4200
       SWAGGER_ENABLED: false
+      # All the tests come from the same address
+      LIMIT_REQUESTS_PER_MINUTE: 100000
+      LIMIT_SIGNUPS_PER_HOUR: 100000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

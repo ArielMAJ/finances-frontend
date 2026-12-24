@@ -9,6 +9,7 @@ const answers: Record<string, TextKey> = {
   'Account number already in use.': 'errors.numberInUse',
   'Authentication required.': 'errors.expired',
   'Invalid authentication input.': 'errors.wrongLogin',
+  'The current password is wrong.': 'errors.wrongPassword',
   'The email address is invalid.': 'errors.email',
   'The password is too long.': 'errors.passwordTooLong',
   'Financial Transaction not found.': 'errors.transactionGone',
@@ -19,9 +20,12 @@ export const describeError = (error: unknown): TextKey => {
   if (error instanceof TimeoutError || (error instanceof HttpErrorResponse && error.status === 0))
     return 'errors.offline';
   if (!(error instanceof HttpErrorResponse)) return 'errors.unknown';
-  if (error.status === 429) return 'errors.tooManyLogins';
-
   const body = error.error as { detail?: string | string[] } | null;
   const details = [body?.detail ?? []].flat();
+  if (error.status === 429)
+    return details[0]?.startsWith('Too many failed login')
+      ? 'errors.tooManyLogins'
+      : 'errors.tooMany';
+  if (details[0]?.startsWith('You reached the limit')) return 'errors.limit';
   return details.map((detail) => answers[detail]).find(Boolean) ?? 'errors.unknown';
 };

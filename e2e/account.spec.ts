@@ -1,26 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { watchProblems } from './helpers';
-
-const password = 'a good password';
-let count = 0;
-const newPerson = () => {
-  const number = Date.now() * 10 + (count++ % 10);
-  return { email: `person${number}@example.com`, number: String(number) };
-};
-
-const signUp = async (page: Page, person = newPerson()) => {
-  await page.goto('/register');
-  await page.getByLabel('Nome').fill('Ana Teste');
-  await page.getByLabel('E-mail').fill(person.email);
-  await page.getByLabel('Idade').fill('30');
-  await page.getByLabel('Número da conta').fill(person.number);
-  await page.getByLabel('Senha', { exact: true }).fill(password);
-  await page.getByLabel('Repita a senha').fill(password);
-  await page.getByRole('button', { name: 'Criar conta' }).click();
-  await expect(page.getByRole('heading', { name: 'Olá, Ana!' })).toBeVisible();
-  return person;
-};
+import { newPerson, password, signUp, watchProblems } from './helpers';
 
 const logIn = async (page: Page, email: string, typed = password) => {
   await page.getByLabel('E-mail').fill(email);
@@ -101,17 +81,30 @@ test('changes and deletes the account', async ({ page }) => {
   await page.getByRole('radio', { name: 'Conta' }).click();
   await expect(page.getByLabel('E-mail')).toHaveValue(email);
   await page.getByLabel('E-mail').fill(other.email);
-  await page.getByLabel('Senha atual ou uma nova').fill(password);
-  await page.getByLabel('Repita a senha').fill(password);
+  const form = page.locator('app-account-form');
+  await form.getByLabel('Senha atual').fill('not this one');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByText('A senha atual está incorreta.')).toBeVisible();
+  const newPassword = 'another good password';
+  await page.getByLabel('Nova senha', { exact: true }).fill(newPassword);
+  await page.getByLabel('Repita a nova senha').fill(newPassword);
+  await form.getByLabel('Senha atual').fill(password);
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByText('Dados atualizados.')).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('E-mail')).toHaveValue(other.email);
 
   await page.getByRole('button', { name: 'Excluir a conta' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Excluir' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Excluir' }).click();
+  await expect(dialog.getByText('Preencha este campo.')).toBeVisible();
+  await dialog.getByLabel('Senha atual').fill(password);
+  await dialog.getByRole('button', { name: 'Excluir' }).click();
+  await expect(page.getByText('A senha atual está incorreta.')).toBeVisible();
+  await dialog.getByLabel('Senha atual').fill(newPassword);
+  await dialog.getByRole('button', { name: 'Excluir' }).click();
   await expect(page).toHaveURL('/login');
-  await logIn(page, other.email);
+  await logIn(page, other.email, newPassword);
   await expect(page.getByRole('alert')).toBeVisible();
 });
 

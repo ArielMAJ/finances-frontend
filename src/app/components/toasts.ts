@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, ElementRef, inject, viewChild } from '@angular/core';
 import { LucideX } from '@lucide/angular';
 
 import { ToastService } from '../core/toast';
@@ -9,8 +9,10 @@ import { TextPipe } from '../i18n/i18n';
   imports: [LucideX, TextPipe],
   template: `
     <div
+      #list
+      popover="manual"
       aria-live="polite"
-      class="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col items-center gap-2 sm:right-6 sm:bottom-6 sm:left-auto sm:items-end"
+      class="pointer-events-none fixed inset-x-4 top-auto bottom-24 in-data-short:top-[calc(var(--covered-top,0px)+0.5rem)] in-data-short:bottom-auto m-0 w-auto overflow-visible border-0 bg-transparent p-0 z-50 flex flex-col items-center gap-2 sm:right-6 sm:bottom-6 sm:left-auto sm:w-96 sm:items-end"
     >
       @for (toast of toasts(); track toast.id) {
         <div
@@ -36,6 +38,16 @@ import { TextPipe } from '../i18n/i18n';
 export class Toasts {
   private readonly service = inject(ToastService);
   protected readonly toasts = this.service.toasts;
+  private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
+
+  constructor() {
+    // The last thing that opens is over the others, so a notice also shows over an open dialog
+    effect(() => {
+      const { nativeElement } = this.list();
+      if (nativeElement.matches(':popover-open')) nativeElement.hidePopover();
+      if (this.toasts().length) nativeElement.showPopover();
+    });
+  }
 
   protected dismiss(id: number): void {
     this.service.dismiss(id);

@@ -10,11 +10,9 @@
   "age": "Edad",
   "number": "Número de cuenta",
   "password": "Contraseña",
-  "currentOrNew": "Contraseña actual o una nueva",
   "repeat": "Repite la contraseña",
   "show": "Mostrar la contraseña",
   "passwordHint": "Usa al menos 8 caracteres.",
-  "currentOrNewHint": "La que escribas aquí pasa a ser tu contraseña.",
   "mine": "Mi cuenta",
   "save": "Guardar",
   "updated": "Datos actualizados.",
@@ -23,5 +21,10 @@
   "deleteConfirm": "Eliminar",
   "deleteWarning": "Pierdes el acceso a la cuenta y a sus transacciones.",
   "deleteForever": "Pierdes el acceso a la cuenta y a sus transacciones. Esto no se puede deshacer.",
-  "deleted": "Cuenta eliminada."
+  "deleted": "Cuenta eliminada.",
+  "newPassword": "Nueva contraseña",
+  "newPasswordHint": "Déjala en blanco para mantener la actual.",
+  "repeatNew": "Repite la nueva contraseña",
+  "current": "Contraseña actual",
+  "currentHint": "Para confirmar que eres tú."
 }

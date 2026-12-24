@@ -10,11 +10,9 @@
   "age": "Idade",
   "number": "Número da conta",
   "password": "Senha",
-  "currentOrNew": "Senha atual ou uma nova",
   "repeat": "Repita a senha",
   "show": "Mostrar a senha",
   "passwordHint": "Use pelo menos 8 caracteres.",
-  "currentOrNewHint": "A que você digitar aqui passa a ser a sua senha.",
   "mine": "Minha conta",
   "save": "Salvar",
   "updated": "Dados atualizados.",
@@ -23,5 +21,10 @@
   "deleteConfirm": "Excluir",
   "deleteWarning": "Você perde o acesso à conta e às suas transações.",
   "deleteForever": "Você perde o acesso à conta e às suas transações. Isso não pode ser desfeito.",
-  "deleted": "Conta excluída."
+  "deleted": "Conta excluída.",
+  "newPassword": "Nova senha",
+  "newPasswordHint": "Deixe em branco para manter a atual.",
+  "repeatNew": "Repita a nova senha",
+  "current": "Senha atual",
+  "currentHint": "Para confirmar que é você."
 }
