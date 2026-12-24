@@ -1,7 +1,15 @@
-FROM node:20
+# --- Build ---
+FROM node:24-alpine AS builder
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm install
-RUN npm install @angular/cli -g
-EXPOSE 4200
-CMD ["ng", "serve", "--host", "0.0.0.0"]
+# "development" uses the API of this computer, at localhost:8080
+ARG CONFIGURATION=production
+RUN npx ng build --configuration "$CONFIGURATION"
+
+# --- Only the files of the website, in a server that runs without root ---
+FROM nginxinc/nginx-unprivileged:1.29-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist/finances-manager/browser /usr/share/nginx/html
+EXPOSE 8080

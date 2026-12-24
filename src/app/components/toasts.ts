@@ -1,0 +1,41 @@
+import { Component, inject } from '@angular/core';
+import { LucideX } from '@lucide/angular';
+
+import { ToastService } from '../core/toast';
+
+@Component({
+  selector: 'app-toasts',
+  imports: [LucideX],
+  template: `
+    <div
+      aria-live="polite"
+      class="pointer-events-none fixed inset-x-4 top-4 z-50 flex flex-col items-center gap-2 sm:top-auto sm:right-6 sm:bottom-6 sm:left-auto sm:items-end"
+    >
+      @for (toast of toasts(); track toast.id) {
+        <div
+          class="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl py-2 pr-2 pl-4 text-white shadow-lg"
+          [class]="toast.kind === 'success' ? 'bg-emerald-700' : 'bg-red-700'"
+          [attr.role]="toast.kind === 'error' ? 'alert' : null"
+        >
+          <p class="flex-1 text-sm font-medium">{{ toast.text }}</p>
+          <button
+            type="button"
+            aria-label="Fechar aviso"
+            class="grid size-8 place-items-center rounded-lg hover:bg-black/20"
+            (click)="dismiss(toast.id)"
+          >
+            <svg lucideX class="size-4"></svg>
+          </button>
+        </div>
+      }
+    </div>
+  `,
+})
+export class Toasts {
+  private readonly service = inject(ToastService);
+  protected readonly toasts = this.service.toasts;
+
+  protected dismiss(id: number): void {
+    this.service.dismiss(id);
+  }
+}
