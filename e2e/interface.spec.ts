@@ -48,6 +48,30 @@ test.describe('login and new account', () => {
 test.describe('light and dark', () => {
   const mode = '(document.documentElement.dataset.mode)';
 
+  test('the switch stands out from what is behind it, and all the colors end together', async ({
+    page,
+  }) => {
+    await page.getByRole('switch').click();
+    await expect(page.locator('html')).not.toHaveClass(/changing/);
+    const colors = await page.getByRole('switch').evaluate((element) => {
+      const card = element.closest('.card');
+      return [element, card].map((one) => one && getComputedStyle(one).backgroundColor);
+    });
+    expect(colors[0]).toBe('rgb(28, 28, 28)');
+    expect(colors[1]).not.toBe(colors[0]);
+    // Only the page itself fades them, or what is inside of something would end later
+    await page.getByRole('switch').click();
+    const fading = await page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter(
+            (one) => one instanceof CSSTransition && /color|stroke/.test(one.transitionProperty),
+          ).length,
+    );
+    expect(fading).toBe(0);
+  });
+
   test('the switch changes it, and the choice stays', async ({ page }) => {
     const theme = page.getByRole('switch');
     await expect(theme).not.toBeChecked();

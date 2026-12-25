@@ -26,14 +26,14 @@ import { TextPipe } from '../i18n/i18n';
       >
         <span class="slide-thumb rounded-lg bg-thumb shadow-sm"></span>
         <span
-          class="relative grid h-9 w-9 place-items-center transition-colors duration-250"
-          [class]="slide.shown() === 0 ? 'text-heading' : 'text-muted'"
+          class="relative grid h-9 w-9 place-items-center text-heading transition-opacity duration-250"
+          [class]="slide.shown() === 0 ? '' : 'opacity-65'"
         >
           <svg lucideSun class="size-4.5" aria-hidden="true"></svg>
         </span>
         <span
-          class="relative grid h-9 w-9 place-items-center transition-colors duration-250"
-          [class]="slide.shown() === 1 ? 'text-heading' : 'text-muted'"
+          class="relative grid h-9 w-9 place-items-center text-heading transition-opacity duration-250"
+          [class]="slide.shown() === 1 ? '' : 'opacity-65'"
         >
           <svg lucideMoon class="size-4.5" aria-hidden="true"></svg>
         </span>
