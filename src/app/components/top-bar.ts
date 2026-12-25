@@ -17,4 +17,9 @@ import { Preferences } from './preferences';
   `,
   host: { class: 'block' },
 })
-export class TopBar {}
+export class TopBar {
+  constructor() {
+    // Who was at the end of a long form, such as the one of a new account, starts the next page at its top
+    scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
