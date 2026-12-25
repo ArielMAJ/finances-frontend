@@ -5,6 +5,7 @@
   "loggingIn": "Logging in...",
   "create": "Create account",
   "created": "Account created. Welcome!",
+  "createdOnly": "Account created. Log in to continue.",
   "name": "Name",
   "email": "Email",
   "age": "Age",

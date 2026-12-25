@@ -1,13 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { switchMap } from 'rxjs';
 
 import { AccountForm } from '../components/account-form';
 import { AccountService } from '../core/account.service';
 import { describeError } from '../core/errors';
-import { Account } from '../core/models';
+import { Account, Credentials } from '../core/models';
 import { ToastService } from '../core/toast';
 import { TextPipe } from '../i18n/i18n';
+import { TextKey } from '../i18n/languages';
 
 @Component({
   selector: 'app-register-page',
@@ -29,18 +29,25 @@ export class RegisterPage {
 
   protected signUp(account: Account): void {
     this.loading.set(true);
-    this.accounts
-      .signUp(account)
-      .pipe(switchMap(({ email }) => this.accounts.login({ email, password: account.password })))
-      .subscribe({
-        next: () => {
-          this.toasts.success('account.created');
-          void this.router.navigate(['/dashboard']);
-        },
-        error: (error: unknown) => {
-          this.loading.set(false);
-          this.toasts.error(describeError(error));
-        },
-      });
+    this.accounts.signUp(account).subscribe({
+      next: ({ email }) => this.logIn({ email, password: account.password }),
+      error: (error: unknown) => {
+        this.loading.set(false);
+        this.toasts.error(describeError(error));
+      },
+    });
+  }
+
+  private logIn(credentials: Credentials): void {
+    this.accounts.login(credentials).subscribe({
+      next: () => this.leave('/dashboard', 'account.created'),
+      // It already exists, so trying again here would only say that the email is in use
+      error: () => this.leave('/login', 'account.createdOnly'),
+    });
+  }
+
+  private leave(page: string, text: TextKey): void {
+    this.toasts.success(text);
+    void this.router.navigate([page]);
   }
 }

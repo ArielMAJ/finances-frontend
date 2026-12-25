@@ -5,6 +5,7 @@
   "loggingIn": "Entrando...",
   "create": "Criar conta",
   "created": "Conta criada. Boas-vindas!",
+  "createdOnly": "Conta criada. Entre para continuar.",
   "name": "Nome",
   "email": "E-mail",
   "age": "Idade",
