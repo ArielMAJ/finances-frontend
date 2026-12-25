@@ -1,6 +1,68 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter/wght.css';
 
+/* As colors, and not only text, they can fade */
+@property --surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --card {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --heading {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --body {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --hover {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --brand {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --income {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --expense {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --track {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+@property --thumb {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #808080;
+}
+
 /* The colors of each mode, which ThemeService chooses. The components only use these names, such as `bg-card`. */
 :root {
   color-scheme: light;
@@ -170,21 +232,33 @@
   }
 }
 
-/* While someone changes between light and dark */
-html.changing,
-html.changing * {
+/*
+ * While someone changes between light and dark, only the colors themselves fade, in one place. If each
+ * element faded its own, the ones inside of others would follow them and end later.
+ */
+html.changing {
   transition:
-    background-color 400ms ease,
-    border-color 400ms ease,
-    color 400ms ease,
-    stroke 400ms ease,
-    translate 320ms cubic-bezier(0.4, 0, 0.2, 1),
-    height 320ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+    --surface 320ms,
+    --card 320ms,
+    --heading 320ms,
+    --body 320ms,
+    --muted 320ms,
+    --line 320ms,
+    --hover 320ms,
+    --brand 320ms,
+    --income 320ms,
+    --expense 320ms,
+    --track 320ms,
+    --thumb 320ms;
+}
+
+html.changing * {
+  transition-property: translate, height, opacity !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   *,
-  html.changing * {
+  html.changing {
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
   }

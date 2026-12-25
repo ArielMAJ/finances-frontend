@@ -3,7 +3,10 @@ import { LucideX } from '@lucide/angular';
 
 import { TextPipe } from '../i18n/i18n';
 
-/** The dialog of the browser, which already keeps the focus inside and closes with Esc */
+/**
+ * The dialog of the browser, which already keeps the focus inside and closes with Esc.
+ * On phones, one with fields stays at the top, where the keyboard never covers it.
+ */
 @Component({
   selector: 'app-dialog',
   imports: [LucideX, TextPipe],
@@ -12,7 +15,7 @@ import { TextPipe } from '../i18n/i18n';
       #dialog
       closedby="any"
       aria-labelledby="dialog-heading"
-      class="visible-area card m-auto w-[min(28rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain p-6 text-body backdrop:bg-black/60 open:fade-in max-sm:mb-4 short:my-2 short:px-4 short:py-3 tiny:py-2 tiny:sm:w-[36rem] max-sm:short:mt-auto"
+      class="visible-area card m-auto w-[min(28rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain p-6 text-body backdrop:bg-black/60 open:fade-in max-sm:mb-4 short:my-2 short:px-4 short:py-3 tiny:py-2 tiny:sm:w-[36rem] max-sm:short:mt-auto max-sm:has-[input]:mt-2! max-sm:has-[input]:mb-auto!"
     >
       <div
         class="mb-5 flex items-center justify-between gap-4 transition-[margin] duration-200 short:mb-1"

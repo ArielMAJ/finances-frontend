@@ -19,8 +19,9 @@ type Page = 'login' | 'register';
   imports: [Logo, LucideLoaderCircle, Options, Preferences, RouterOutlet, SmoothHeight, TextPipe],
   template: `
     <div class="mx-auto flex min-h-dvh max-w-lg flex-col px-4 py-4">
+      <!-- Over a card, as in the top of the other pages, so that the switch has the same colors -->
       <header class="flex justify-end">
-        <app-preferences />
+        <app-preferences class="card p-1" />
       </header>
       <main class="my-auto py-8">
         <h1 class="text-center"><app-logo /></h1>
