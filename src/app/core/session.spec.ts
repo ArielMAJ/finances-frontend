@@ -7,6 +7,7 @@ import { environment } from '../../environments/environment';
 import { apiInterceptor } from './api.interceptor';
 import { Login } from './models';
 import { SessionService } from './session';
+import { ToastService } from './toast';
 
 const url = `${environment.apiUrl}/user/me`;
 
@@ -57,6 +58,23 @@ describe('session', () => {
 
     expect(session.isActive).toBe(false);
     expect(localStorage.length).toBe(0);
+  });
+
+  it('says when another login ended this one', () => {
+    const { session, http, server } = setUp();
+    const toast = vi.spyOn(TestBed.inject(ToastService), 'error');
+    session.start({ expiresIn: 60_000 });
+
+    http.get(url).subscribe({ error: () => undefined });
+    server
+      .expectOne(url)
+      .flush(
+        { detail: 'You logged in somewhere else.' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
+
+    expect(session.isActive).toBe(false);
+    expect(toast).toHaveBeenCalledWith('errors.replaced');
   });
 
   it('asks the API to remove the cookie on logout', () => {

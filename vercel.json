@@ -4,8 +4,9 @@
   "outputDirectory": "dist/finances-manager/browser",
   "git": {
     "deploymentEnabled": {
-      "dependabot/**": false,
-      "release/**": false
+      "**": false,
+      "main": true,
+      "release/**": true
     }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],

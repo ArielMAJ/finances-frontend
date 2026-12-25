@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { catchError, throwError, timeout } from 'rxjs';
 
 import { environment } from '../../environments/environment';
+import { describeError } from './errors';
 import { SessionService } from './session';
 
 /** The server sleeps when nobody uses it, and can take more than a minute to wake up */
@@ -18,7 +19,8 @@ export const apiInterceptor: HttpInterceptorFn = (request, next) => {
   return next(request.clone({ withCredentials: true })).pipe(
     timeout(TIMEOUT),
     catchError((error: unknown) => {
-      if (wasActive && error instanceof HttpErrorResponse && error.status === 401) session.expire();
+      if (wasActive && error instanceof HttpErrorResponse && error.status === 401)
+        session.expire(describeError(error));
       return throwError(() => error);
     }),
   );

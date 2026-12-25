@@ -51,7 +51,7 @@ jobs:
       POSTGRES_PASSWORD: only-for-this-run
       POSTGRES_PORT: 5432
       POSTGRES_CREATE_DROP: update
-      JWT_EXPIRATION_TIME: 3600000
+      JWT_EXPIRATION_TIME: 28800000
       CORS_ALLOWED_ORIGINS: http://localhost:4200
       SWAGGER_ENABLED: false
       # All the tests come from the same address

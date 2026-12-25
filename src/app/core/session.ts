@@ -3,6 +3,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { environment } from '../../environments/environment';
+import { TextKey } from '../i18n/languages';
 import { Login } from './models';
 import { ToastService } from './toast';
 
@@ -63,10 +64,11 @@ export class SessionService {
     });
   }
 
-  expire(): void {
+  /** The login no longer works, and the API may have said why */
+  expire(reason: TextKey = 'errors.expired'): void {
     if (!this.expiresAt()) return;
     this.forget();
-    this.toasts.error('errors.expired');
+    this.toasts.error(reason === 'errors.replaced' ? reason : 'errors.expired');
   }
 
   private forget(): void {
