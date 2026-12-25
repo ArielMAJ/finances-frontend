@@ -36,6 +36,16 @@ jobs:
         run: npm ci
       - name: Check the format, lint and test
         run: npm run check
+      - name: Show the coverage in the report
+        if: always()
+        run: |
+          {
+            echo "## Unit test coverage (without the browser tests)"
+            echo "| File | Lines | Branches |"
+            echo "|---|---:|---:|"
+            jq -r --arg root "$PWD/" 'to_entries | sort_by(.key != "total", .value.lines.pct)[]
+              | "| \(.key | ltrimstr($root)) | \(.value.lines.pct)% | \(.value.branches.pct)% |"' coverage/finances-manager/coverage-summary.json
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Look for known vulnerabilities
         run: npm audit --omit=dev --audit-level=high
       - name: Build

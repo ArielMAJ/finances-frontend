@@ -1,12 +1,12 @@
 {
   "name": "finances-manager",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
     "test": "ng test --watch=false",
     "lint": "prettier --write src e2e && eslint --fix --max-warnings=0 src e2e",
-    "check": "prettier --check src e2e && eslint --max-warnings=0 src e2e && ng test --watch=false",
+    "check": "prettier --check src e2e && eslint --max-warnings=0 src e2e && ng test --watch=false --coverage",
     "e2e": "playwright test"
   },
   "private": true,
@@ -32,6 +32,7 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "^22.9.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
