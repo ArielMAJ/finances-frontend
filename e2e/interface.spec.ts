@@ -111,6 +111,24 @@ test.describe('light and dark', () => {
     expect(background).toBe('rgb(28, 28, 28)');
   });
 
+  test('another website can choose them for one visit', async ({ page, context }) => {
+    await page.goto('/login?theme=dark&language=es');
+    await expect(page.getByLabel('Correo')).toBeVisible();
+    expect(await page.evaluate(mode)).toBe('dark');
+    await expect(page).toHaveURL('/login');
+    await page.reload();
+    await expect(page.getByLabel('Correo')).toBeVisible();
+    expect(await page.evaluate(mode)).toBe('dark');
+
+    await page.getByRole('switch').click();
+    await page.reload();
+    expect(await page.evaluate(mode)).toBe('light');
+
+    const other = await context.newPage();
+    await other.goto('/login');
+    await expect(other.getByLabel('E-mail')).toBeVisible();
+  });
+
   test('can be dragged', async ({ page }) => {
     const theme = page.getByRole('switch');
     await drag(page, theme.locator('span.relative').first(), 1);
