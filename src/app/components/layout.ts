@@ -11,44 +11,42 @@ import { ToastService } from '../core/toast';
 import { I18n, TextPipe } from '../i18n/i18n';
 import { Logo } from './logo';
 import { Option, Options } from './options';
-import { Preferences } from './preferences';
+import { TopBar } from './top-bar';
 
 type Page = 'dashboard' | 'settings';
 
 /** The top of the pages of who is logged in */
 @Component({
   selector: 'app-layout',
-  imports: [Logo, LucideLogOut, Options, Preferences, RouterLink, RouterOutlet, TextPipe],
+  imports: [Logo, LucideLogOut, Options, RouterLink, RouterOutlet, TextPipe, TopBar],
   template: `
-    <header class="border-b border-line bg-card">
-      <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-2">
-        <a
-          routerLink="/dashboard"
-          class="mr-auto rounded-lg"
-          [attr.aria-label]="('app.name' | text) + ': ' + ('app.nav.statement' | text)"
-        >
-          <app-logo class="max-[430px]:[&>span]:sr-only" />
-        </a>
-        <!-- On phones, in a row of its own -->
-        <app-options
-          class="max-md:order-last max-md:w-full md:mr-2 md:min-w-56"
-          [label]="'app.nav.label' | text"
-          [options]="pages()"
-          [value]="page()"
-          (valueChange)="open($event)"
-        />
-        <app-preferences />
-        <button
-          type="button"
-          class="button-icon"
-          [attr.aria-label]="'app.nav.logOut' | text"
-          [title]="'app.nav.logOut' | text"
-          (click)="logOut()"
-        >
-          <svg lucideLogOut class="size-5" aria-hidden="true"></svg>
-        </button>
-      </div>
-    </header>
+    <app-top-bar>
+      <a
+        routerLink="/dashboard"
+        class="mr-auto rounded-lg"
+        [attr.aria-label]="('app.name' | text) + ': ' + ('app.nav.statement' | text)"
+      >
+        <app-logo class="max-[430px]:[&>span]:sr-only" />
+      </a>
+      <!-- On phones, in a row of its own -->
+      <app-options
+        class="max-md:order-last max-md:w-full md:mr-2 md:min-w-56"
+        [label]="'app.nav.label' | text"
+        [options]="pages()"
+        [value]="page()"
+        (valueChange)="open($event)"
+      />
+      <button
+        type="button"
+        end
+        class="button-icon"
+        [attr.aria-label]="'app.nav.logOut' | text"
+        [title]="'app.nav.logOut' | text"
+        (click)="logOut()"
+      >
+        <svg lucideLogOut class="size-5" aria-hidden="true"></svg>
+      </button>
+    </app-top-bar>
     <main class="mx-auto max-w-5xl px-4 pt-6 pb-28 sm:pt-8">
       <router-outlet />
     </main>

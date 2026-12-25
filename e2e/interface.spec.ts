@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { drag, placeOf, watchProblems } from './helpers';
+import { drag, placeOf, signUp, watchProblems } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/login');
@@ -48,14 +48,38 @@ test.describe('login and new account', () => {
 test.describe('light and dark', () => {
   const mode = '(document.documentElement.dataset.mode)';
 
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`language and mode look the same before and after logging in, in ${colorScheme}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      const look = async () => {
+        await page.mouse.move(0, 500);
+        const preferences = page.locator('app-preferences');
+        const { y, width, height } = await placeOf(preferences);
+        const styles = await preferences.evaluate((element) => {
+          const header = element.closest('header');
+          return [header, element, ...element.querySelectorAll('button, button *')].map((one) => {
+            const style = one && getComputedStyle(one);
+            return style && [style.color, style.backgroundColor, style.border, style.boxShadow];
+          });
+        });
+        return { y, width, height, styles };
+      };
+      const before = await look();
+      await signUp(page);
+      await expect.poll(look).toEqual(before);
+    });
+  }
+
   test('the switch stands out from what is behind it, and all the colors end together', async ({
     page,
   }) => {
     await page.getByRole('switch').click();
     await expect(page.locator('html')).not.toHaveClass(/changing/);
     const colors = await page.getByRole('switch').evaluate((element) => {
-      const card = element.closest('.card');
-      return [element, card].map((one) => one && getComputedStyle(one).backgroundColor);
+      const bar = element.closest('header');
+      return [element, bar].map((one) => one && getComputedStyle(one).backgroundColor);
     });
     expect(colors[0]).toBe('rgb(28, 28, 28)');
     expect(colors[1]).not.toBe(colors[0]);
