@@ -20,6 +20,8 @@ Or `docker compose up --build`, also at `http://localhost:4200`.
 
 ## Where things are
 
+How the parts fit together: [docs/architecture.md](docs/architecture.md).
+
 - `src/app/core`: the login (its token stays in a cookie that only the API reads), the requests to the API and the calculations.
 - `src/app/pages`: one file for each page, which only loads when it opens.
 - `src/app/components`: what the pages share.
@@ -33,6 +35,6 @@ Or `docker compose up --build`, also at `http://localhost:4200`.
 
 1. A pull request to `dev` runs CI: commit messages, format, lint, tests, known vulnerabilities, the build,
    and a browser that uses the whole system.
-2. What gets to `dev` runs CI again. When there is enough for a release, run the *Release* workflow on `dev`: it creates
+2. What gets to `dev` runs CI again. When there is enough for a release, run the _Release_ workflow on `dev`: it creates
    the release branch, with the version that the commits ask for.
 3. Vercel deploys the release branch as a preview, and what gets to `main`, and `publish-release.yml` publishes the version on GitHub, with its tag.
