@@ -8,6 +8,7 @@ const answers: Record<string, TextKey> = {
   'Email already in use.': 'errors.emailInUse',
   'Account number already in use.': 'errors.numberInUse',
   'Authentication required.': 'errors.expired',
+  'You logged in somewhere else.': 'errors.replaced',
   'Invalid authentication input.': 'errors.wrongLogin',
   'The current password is wrong.': 'errors.wrongPassword',
   'The email address is invalid.': 'errors.email',
