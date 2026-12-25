@@ -5,7 +5,7 @@ import { createPreference } from './preference';
 export type Theme = 'device' | 'light' | 'dark';
 
 /** How long the colors take to change. The rest of it is in styles.css */
-const CHANGE_MS = 400;
+const CHANGE_MS = 320;
 
 /** Light or dark. The first moment, before this runs, is in public/theme.js */
 @Injectable({ providedIn: 'root' })

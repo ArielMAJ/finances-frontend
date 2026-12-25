@@ -1,6 +1,8 @@
 /** Below these heights, in pixels, the dialogs get more compact. See `short` and `tiny` in styles.css */
 const SHORT = 520;
 const TINY = 340;
+/** How long a keyboard may take to open or close */
+const SETTLE_MS = 1000;
 
 /**
  * The keyboard of a phone covers the page without telling the CSS, so what is fixed stays behind it.
@@ -23,7 +25,21 @@ export const followVisibleArea = (): void => {
     root.toggleAttribute('data-tiny', height < TINY);
   };
 
-  area.addEventListener('resize', update);
-  area.addEventListener('scroll', update);
+  // Some phones only tell the final size after the next touch, so it looks at it until the keyboard is still
+  let until = 0;
+  let frame = 0;
+  const look = () => {
+    update();
+    frame = performance.now() < until ? requestAnimationFrame(look) : 0;
+  };
+  const follow = () => {
+    until = performance.now() + SETTLE_MS;
+    if (!frame) look();
+  };
+
+  area.addEventListener('resize', follow);
+  area.addEventListener('scroll', follow);
+  document.addEventListener('focusin', follow);
+  document.addEventListener('focusout', follow);
   update();
 };

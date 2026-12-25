@@ -23,10 +23,10 @@ type Kind = 'income' | 'expense';
       <form
         [formGroup]="form"
         (ngSubmit)="submit()"
-        class="grid gap-3 tiny:grid-cols-2 tiny:sm:grid-cols-[1fr_1fr_auto] tiny:gap-2"
+        class="grid gap-3 tiny:gap-2 tiny:sm:grid-cols-[1fr_1fr_auto]"
       >
         <app-options
-          class="mb-1 tiny:col-span-full short:mb-0"
+          class="mb-1 short:mb-0 tiny:sm:col-span-full"
           [label]="'transactions.kind' | text"
           [options]="kinds()"
           [value]="kind()"
@@ -68,10 +68,7 @@ type Kind = 'income' | 'expense';
             aria-describedby="description-hint"
           />
         </app-field>
-        <button
-          class="button-primary tiny:col-span-full tiny:sm:col-span-1 tiny:sm:mt-6 tiny:sm:self-start"
-          [disabled]="loading()"
-        >
+        <button class="button-primary tiny:sm:mt-6 tiny:sm:self-start" [disabled]="loading()">
           {{ (loading() ? 'transactions.saving' : 'transactions.save') | text }}
         </button>
       </form>

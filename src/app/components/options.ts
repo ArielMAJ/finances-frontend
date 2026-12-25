@@ -30,10 +30,10 @@ export interface Option<T extends string> {
         <button
           type="button"
           role="radio"
-          class="relative min-h-10 rounded-lg px-1.5 font-medium whitespace-nowrap transition-colors duration-250"
+          class="relative min-h-10 rounded-lg px-1.5 font-medium whitespace-nowrap transition-[color,opacity] duration-250"
           [class]="
             slide.shown() !== i
-              ? 'text-muted hover:text-heading'
+              ? 'text-heading opacity-70 hover:opacity-100'
               : option.thumb
                 ? 'text-white'
                 : 'text-heading'
