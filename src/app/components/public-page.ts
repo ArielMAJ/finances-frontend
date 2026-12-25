@@ -9,21 +9,18 @@ import { SmoothHeight } from '../core/smooth-height';
 import { I18n, TextPipe } from '../i18n/i18n';
 import { Logo } from './logo';
 import { Option, Options } from './options';
-import { Preferences } from './preferences';
+import { TopBar } from './top-bar';
 
 type Page = 'login' | 'register';
 
 /** Around the login and the new account, which are the two sides of a switch */
 @Component({
   selector: 'app-public-page',
-  imports: [Logo, LucideLoaderCircle, Options, Preferences, RouterOutlet, SmoothHeight, TextPipe],
+  imports: [Logo, LucideLoaderCircle, Options, RouterOutlet, SmoothHeight, TextPipe, TopBar],
   template: `
-    <div class="mx-auto flex min-h-dvh max-w-lg flex-col px-4 py-4">
-      <!-- Over a card, as in the top of the other pages, so that the switch has the same colors -->
-      <header class="flex justify-end">
-        <app-preferences class="card p-1" />
-      </header>
-      <main class="my-auto py-8">
+    <div class="flex min-h-svh flex-col">
+      <app-top-bar />
+      <main class="mx-auto my-auto w-full max-w-lg px-4 py-8">
         <h1 class="text-center"><app-logo /></h1>
         <p class="mt-2 mb-6 text-center text-muted">{{ 'account.pitch' | text }}</p>
         <div appSmoothHeight>
