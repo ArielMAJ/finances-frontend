@@ -1,6 +1,5 @@
-/** Below these heights, in pixels, the dialogs get more compact. See `short` and `tiny` in styles.css */
+/** Below this height, in pixels, a keyboard is probably open, and the notices go to the top. See toasts.ts */
 const SHORT = 520;
-const TINY = 340;
 /** How long a keyboard may take to open or close */
 const SETTLE_MS = 1000;
 
@@ -22,7 +21,6 @@ export const followVisibleArea = (): void => {
     root.style.setProperty('--covered-top', `${top}px`);
     root.style.setProperty('--covered-bottom', `${bottom}px`);
     root.toggleAttribute('data-short', height < SHORT);
-    root.toggleAttribute('data-tiny', height < TINY);
   };
 
   // Some phones only tell the final size after the next touch, so it looks at it until the keyboard is still

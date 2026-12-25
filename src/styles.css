@@ -96,9 +96,24 @@
   --thumb: #454545;
 }
 
-/* With little height, as when the keyboard of a phone is open. See core/visible-area.ts */
-@custom-variant short (&:is(:root[data-short] dialog, :root[data-short] dialog *));
-@custom-variant tiny (&:is(:root[data-tiny] dialog, :root[data-tiny] dialog *));
+/*
+ * Dialogs on phones are compact from the start, with a keyboard or not. They depend on the size of the
+ * screen and never on the keyboard, so that nothing moves when it opens or changes. `low` is a phone on its side.
+ */
+@custom-variant compact {
+  @media (width < 40rem) or (height < 31rem) {
+    &:is(dialog, dialog *) {
+      @slot;
+    }
+  }
+}
+@custom-variant low {
+  @media (width >= 40rem) and (height < 31rem) {
+    &:is(dialog, dialog *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --font-sans: 'Inter Variable', system-ui, sans-serif;
@@ -148,13 +163,24 @@
   @apply rounded-2xl border border-line bg-card shadow-sm;
 }
 
-/* A dialog that stays inside of what the keyboard doesn't cover */
+/* A dialog that never goes behind the keyboard. When it doesn't fit, it scrolls inside, and its top stays still */
 @utility visible-area {
-  inset-block: var(--covered-top, 0px) var(--covered-bottom, 0px);
+  inset-block: var(--covered-top, 0px) 0;
   max-height: calc(100% - var(--covered-top, 0px) - var(--covered-bottom, 0px) - 1rem);
-  transition:
-    inset 200ms cubic-bezier(0.4, 0, 0.2, 1),
-    padding 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* With fields, it stays at the top of a touch screen, where the keyboard doesn't reach */
+@media (width < 40rem) or (height < 31rem) or (pointer: coarse) {
+  dialog.visible-area:has(input) {
+    margin-block: 0.5rem auto;
+  }
+}
+
+@media (width >= 40rem) and (height >= 31rem) and (pointer: coarse) {
+  dialog.visible-area:has(input) {
+    margin-block-start: 5rem;
+    max-height: calc(100% - var(--covered-top, 0px) - var(--covered-bottom, 0px) - 6rem);
+  }
 }
 
 @utility button {
