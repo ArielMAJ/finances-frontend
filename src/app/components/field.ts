@@ -25,14 +25,12 @@ const describe = ({ errors }: AbstractControl): Message | null => {
   selector: 'app-field',
   imports: [TextPipe],
   template: `
-    <label
-      class="mb-1.5 block short:mb-1 tiny:max-sm:mb-0 text-sm font-medium text-heading"
-      [for]="for()"
-      >{{ label() }}</label
-    >
+    <label class="mb-1.5 block compact:mb-1 text-sm font-medium text-heading" [for]="for()">{{
+      label()
+    }}</label>
     <ng-content />
     <p
-      class="mt-1 min-h-5 text-sm transition-[min-height,margin] duration-200 short:mt-0 short:min-h-0 tiny:text-xs tiny:max-sm:col-start-2"
+      class="mt-1 min-h-5 text-sm compact:col-start-2 compact:row-start-1 compact:mt-0 compact:mb-1 compact:text-right"
       [class]="error() ? 'text-expense' : 'text-muted'"
       [id]="for() + '-hint'"
     >
@@ -43,9 +41,10 @@ const describe = ({ errors }: AbstractControl): Message | null => {
       }
     </p>
   `,
-  // On a phone with little height, the label goes beside its input, and the fields stay in one column
+  // In the dialogs of phones, what is wrong goes beside the label, so that nothing below it moves
   host: {
-    class: 'block tiny:max-sm:grid tiny:max-sm:grid-cols-[6rem_1fr] tiny:max-sm:items-center',
+    class:
+      'block compact:grid compact:grid-cols-[auto_1fr] compact:gap-x-3 compact:[&>input]:col-span-full',
   },
 })
 export class Field {

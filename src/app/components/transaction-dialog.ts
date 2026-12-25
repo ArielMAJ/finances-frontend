@@ -23,10 +23,10 @@ type Kind = 'income' | 'expense';
       <form
         [formGroup]="form"
         (ngSubmit)="submit()"
-        class="grid gap-3 tiny:gap-2 tiny:sm:grid-cols-[1fr_1fr_auto]"
+        class="grid gap-3 low:gap-2 low:grid-cols-[1fr_1fr_auto]"
       >
         <app-options
-          class="mb-1 short:mb-0 tiny:sm:col-span-full"
+          class="mb-1 compact:mb-0 low:col-span-full"
           [label]="'transactions.kind' | text"
           [options]="kinds()"
           [value]="kind()"
@@ -42,7 +42,7 @@ type Kind = 'income' | 'expense';
             inputmode="numeric"
             enterkeyhint="done"
             autocomplete="off"
-            class="input text-2xl font-bold short:py-1.5 tiny:text-xl"
+            class="input text-2xl font-bold compact:py-1.5 low:text-xl"
             formControlName="value"
             aria-describedby="value-hint"
             autofocus
@@ -59,7 +59,7 @@ type Kind = 'income' | 'expense';
         >
           <input
             id="description"
-            class="input short:py-2"
+            class="input compact:py-2"
             enterkeyhint="done"
             maxlength="100"
             autocomplete="off"
@@ -68,7 +68,7 @@ type Kind = 'income' | 'expense';
             aria-describedby="description-hint"
           />
         </app-field>
-        <button class="button-primary tiny:sm:mt-6 tiny:sm:self-start" [disabled]="loading()">
+        <button class="button-primary low:self-end" [disabled]="loading()">
           {{ (loading() ? 'transactions.saving' : 'transactions.save') | text }}
         </button>
       </form>
